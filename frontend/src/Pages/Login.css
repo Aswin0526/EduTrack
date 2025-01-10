@@ -1,0 +1,161 @@
+
+.nav {
+    background-color: #f0f0f0;
+    background-image: url('../assets/bg6.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .nav .logincard {
+    display: flex;
+    flex-direction: column;
+    min-width: 30%;
+    min-height: 60vh;
+    align-items: center;
+    /* justify-content: center; */
+    background-color: antiquewhite;
+    border-radius: 40px;
+    padding: 20px;
+    gap: 10px;
+  }
+  
+
+  .nav .logincard .logo img {
+    width: 100px;
+    height: 100px;
+  }
+  
+  
+  .nav .logincard .buttons {
+    width: 40%;
+    height: 40px;
+    background-color: rgb(232, 229, 224);
+    padding: 5px;
+    border-radius: 10px;
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+  }
+  
+
+  .nav .logincard .buttons button {
+    height: 100%;
+    width: 33.33%;
+    border-radius: 5px;
+    border: none;
+    background-color: antiquewhite;
+    cursor: pointer;
+    transition: all 0.3s ease-in;
+  }
+
+
+  .nav .logincard .buttons .change {
+    background-color: salmon;
+    color: white;
+  }
+
+  .nav .logincard .links {
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    width: 100%;
+    border-radius: 40px;
+    position: relative;
+  }
+  
+ 
+  .nav .logincard .links .l1,
+  .nav .logincard .links .l2,
+  .nav .logincard .links .l3 {
+    visibility: visible;
+    padding: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    position: absolute;
+    top: 0;
+    transition: all 0.01s ease-in;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    /* height: 20vh; */
+  }
+
+  .nav .logincard .links .l1 form,
+  .nav .logincard .links .l2 form,
+  .nav .logincard .links .l3 form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    width: 70%;
+  }
+
+  .nav .logincard .links .l1 form input,
+  .nav .logincard .links .l2 form input,
+  .nav .logincard .links .l3 form input {
+    border-radius: 15px;
+    border: gray;
+    padding: 10px;
+    width: 100%;
+  }
+  
+  .nav .logincard .links .l1 form input[type="submit"],
+  .nav .logincard .links .l2 form input[type="submit"],
+  .nav .logincard .links .l3 form input[type="submit"] {
+    background-color: salmon;
+    color: white;
+    box-shadow: 2px 2px 5px gray;
+    transition: all 0.3s ease-in;
+    width: 40%;
+  }
+
+  .nav .logincard .links .l1 form input[type="submit"]:hover,
+  .nav .logincard .links .l2 form input[type="submit"]:hover,
+  .nav .logincard .links .l3 form input[type="submit"]:hover {
+    transform: scale(1.05);
+
+  }
+
+  
+  .nav .logincard .links .hidden {
+    visibility: hidden;
+  }
+  
+  @media (max-width: 1600px) {
+    .nav .logincard {
+      height: 30vh;
+      width: 30%;
+    }
+  }
+  
+  
+  @media (max-width: 1200px) {
+    .nav .logincard {
+      height: 30vh;
+      width: 50%;
+    }
+  }
+  
+  
+  @media (max-width: 900px) {
+    .nav .logincard {
+      height: 30vh;
+      width: 80%;
+    }
+  }
+  
+ 
+  

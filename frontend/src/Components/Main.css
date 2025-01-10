@@ -1,0 +1,154 @@
+.Main {
+    width: 100%;
+    min-height: 100vh;
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.Main .box {
+    width: 70%;
+    box-shadow: 5px 5px 40px rgba(0, 0, 0, 0.05);
+    min-height: 80vh;
+    background-color: whitesmoke;
+    flex-wrap: wrap;
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    border-radius: 25px;
+    /* border: 10px solid black; */
+}
+
+.Main .box .b1 {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    position: relative;
+    border-radius: 25px;
+    padding: 40px;
+    gap: 10px;
+    /* border: 10px solid black; */
+}
+
+.Main .box .b1 p {
+    color: gray;
+    font-size: 14px;
+}
+
+.Main .box .b1 ul li {
+    color: gray;
+    font-size: 14px;
+}
+
+
+.Main .box .b2 {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-radius: 25px;
+}
+
+.Main .box .b2 form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 90%;
+}
+
+.Main .box .b2 form .g1 {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
+
+.Main .box .b2 form input {
+    padding: 12px;
+    border-radius: 20px;
+    border: 1px solid gray;
+}
+
+.Main .box .b2 form select {
+    padding: 12px;
+    border-radius: 20px;
+    border: 1px solid gray;
+}
+
+.Main .box .b2 form button {
+    padding: 12px;
+    border-radius: 20px;
+    border: 1px solid gray;
+    color: white;
+    background-color: blue;
+}
+
+.Main .box .b2 form button:hover {
+    background-color: rgba(0, 0, 255, 0.701);
+}
+
+.Main .box .b3 {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    background-color: darkblue;
+    border-radius: 25px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease-in;
+    color: white;
+    gap: 8px;
+}
+
+.Main .box .b3 button {
+    padding: 10px;
+    background-color: lightblue;
+    color: darkblue;
+    border: none;
+    border-radius: 15px;
+    transition: all 0.3s ease-in;
+}
+
+.Main .box .b3 button:hover {
+    background-color: rgba(173, 216, 230, 0.799);
+}
+
+.Main .box .b3.shiftr {
+    transform: translateX(100%);
+}
+
+.Main .box .b3.shiftl {
+    transform: translateX(0%);
+}
+
+@media (max-width: 1260px){
+    .Main .box .b1 {
+        width: 100%;
+        height: 50%;
+    }
+
+    .Main .box .b2 {
+        width: 100%;
+        height: 50%;
+    }
+
+    .Main .box .b3 {
+        width: 100%;
+        height: 50%;
+        opacity: 0;
+    }
+
+}
+
+@media (max-width: 610px){
+    .Main .box .b2 form .g1 {
+        flex-direction: column;
+    }
+}
