@@ -4,7 +4,8 @@ const bodyParser = require("body-parser");
 const cors = require("cors");
 const app = express();
 const mysql = require("mysql2");
-const axios = require("axios");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 
 env.config();
 
@@ -16,7 +17,7 @@ const connection = mysql.createConnection({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
+  connectTimeout: 60000,
 });
 
 connection.connect((err) => {
@@ -32,7 +33,7 @@ app.post("/CTlogin", (req, res) => {
   const { username, password } = req.body;
 
   connection.query(
-    "SELECT * FROM class_teacher WHERE username = ?",
+    "SELECT * FROM teachers WHERE username = ?",
     [username],
     (err, results) => {
       if (err) return res.status(500).send("Server error");
@@ -59,19 +60,44 @@ app.post("/Tlogin", (req, res) => {
   const { username, password } = req.body;
 
   connection.query(
-    "SELECT * FROM teachers WHERE username = ?",
+    "SELECT username, password, ID, CT_NAME FROM class_teacher WHERE username = ?",
     [username],
-    (err, results) => {
-      if (err) return res.status(500).send("Server error");
-      if (results.length === 0) return res.status(401).send("Invalid username");
+    async (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+
+      if (results.length === 0) {
+        return res.status(401).send({ message: "Invalid credentials." });
+      }
 
       const user = results[0];
 
-      if (password !== user.PASSWORD) {
-        return res.status(401).send("Invalid password");
+      // Check if the password column is present and not undefined
+      if (!user.password) {
+        return res
+          .status(500)
+          .send({ message: "Password not found in the database." });
       }
 
-      res.status(200).send("Login successful!");
+      try {
+        // Compare plaintext and hashed password
+        const isValidPassword = await bcrypt.compare(password, user.password);
+
+        if (!isValidPassword) {
+          return res.status(401).send({ message: "Invalid credentials." });
+        }
+
+        // Generate JWT Token
+        const token = jwt.sign(
+          { id: user.ID, username: user.username, ct_name: user.CT_NAME },
+          process.env.SECRET_KEY,
+          { expiresIn: "1h" } // Token expires in 1 hour
+        );
+
+        res.json({ token: token });
+      } catch (err) {
+        console.error("Error validating password:", err);
+        res.status(500).send({ message: "Server Error" });
+      }
     }
   );
 });
@@ -144,6 +170,67 @@ app.post("/marksheet", async (req, res) => {
     console.error("Error in /marksheet endpoint:", error);
     res.sendStatus(500);
   }
+});
+//jwt auth
+const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.split(" ")[1]; // Extract token
+
+  if (!token) return res.status(403).json({ message: "Token required" });
+
+  jwt.verify(token, process.env.SECRET_KEY, (err, user) => {
+    if (err) return res.status(403).json({ message: "Invalid token" });
+    req.user = user; // Add user info to request object
+    next();
+  });
+};
+app.get("/tdata", authenticateToken, (req, res) => {
+  res.json(req.user);
+});
+app.post("/teacher_classes", (req, res) => {
+  const { username } = req.body;
+  connection.query(
+    "SELECT class,section FROM teacher_classes WHERE username = ?",
+    [username],
+    (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+      if (results.length === 0)
+        return res.status(404).send({ message: "No classes found:(" });
+      res.json(results);
+    }
+  );
+});
+//class test tables
+app.post("/tablesName", (req, res) => {
+  const { Classdetail } = req.body;
+  const searchPattern = `%${Classdetail}%`;
+  connection.query(
+    "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
+    [searchPattern],
+    (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+      if (results.length === 0)
+        return res.status(404).send({ message: "No tests found:(" });
+      res.json(results);
+    }
+  );
+});
+//retrieving the final test data for analysis purpose
+app.post("/tableAnalysis", (req, res) => {
+  const { testdetail } = req.body;
+  if (!testdetail || typeof testdetail !== "string") {
+    return res.status(400).send({ message: "Invalid table name" });
+  }
+  connection.query(
+    `SELECT * FROM \`${testdetail}\`;`,
+    [testdetail],
+    (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+      if (results.length === 0)
+        return res.status(404).send({ message: "No test data found:(" });
+      res.json(results);
+    }
+  );
 });
 
 app.listen(process.env.PORT, () => {

@@ -3,8 +3,7 @@ import "./Login.css";
 import logo from "../assets/logo.png";
 import { useNavigate } from "react-router-dom";
 
-function Login({handleLogin}) {
-
+function Login({ handleLogin }) {
   const navigate = useNavigate();
 
   const [CTL, setCTL] = useState(true);
@@ -38,7 +37,7 @@ function Login({handleLogin}) {
     const CT_PASSWORD = CT_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:5000/CTlogin", {
+      const response = await fetch("http://localhost:4060/CTlogin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,7 +73,7 @@ function Login({handleLogin}) {
     const T_PASSWORD = T_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:5000/Tlogin", {
+      const response = await fetch("http://localhost:4060/Tlogin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -85,14 +84,16 @@ function Login({handleLogin}) {
         }),
       });
 
-      const data = await response.text();
-      if (response.ok) {
-        alert("Login successful!");
+      const data = await response.json();
+      console.log(data);
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = "/TDASHBOARD";
       } else {
-        alert(`Login failed: ${data}`);
+        alert(`Login failed: ${data.message}`);
       }
     } catch (error) {
-      console.error("Error:", error);
+      console.error("Error:", error.message);
       alert("There was an error with the login process.");
     }
   };
