@@ -33,25 +33,48 @@ app.post("/CTlogin", (req, res) => {
   const { username, password } = req.body;
 
   connection.query(
-    "SELECT * FROM teachers WHERE username = ?",
+    "SELECT username, password, ID, CT_NAME FROM teachers WHERE username = ?",
     [username],
-    (err, results) => {
+    async (err, results) => {
       if (err) return res.status(500).send("Server error");
-      if (results.length === 0) return res.status(401).send("Invalid username");
+      if (results.length === 0)
+        return res.status(401).send({ message: "invalid credentials" });
 
       const user = results[0];
       const CLASS = user.CLASS;
       const SECTION = user.SECTION;
 
-      if (password !== user.PASSWORD) {
-        return res.status(401).send("Invalid password");
+      if (!user.password) {
+        return res
+          .status(500)
+          .send({ message: "Password not found in the database." });
       }
 
-      res.status(200).send({
-        message: "Login successful!",
-        class: CLASS,
-        section: SECTION,
-      });
+      try {
+        // Compare plaintext and hashed password
+        const isValidPassword = await bcrypt.compare(password, user.password);
+
+        if (!isValidPassword) {
+          return res.status(401).send({ message: "Invalid credentials." });
+        }
+
+        // Generate JWT Token
+        const token = jwt.sign(
+          {
+            id: user.ID,
+            username: user.username,
+            ct_name: user.CT_NAME,
+            role: user.ROLES,
+          },
+          process.env.SECRET_KEY,
+          { expiresIn: "1h" } // Token expires in 1 hour
+        );
+
+        res.json({ token: token });
+      } catch (err) {
+        console.error("Error validating password:", err);
+        res.status(500).send({ message: "Server Error" });
+      }
     }
   );
 });
@@ -60,7 +83,7 @@ app.post("/Tlogin", (req, res) => {
   const { username, password } = req.body;
 
   connection.query(
-    "SELECT username, password, ID, CT_NAME FROM class_teacher WHERE username = ?",
+    "SELECT username, password, ID, CT_NAME,ROLES,isAdmin,classSection FROM teachers WHERE username = ?",
     [username],
     async (err, results) => {
       if (err) return res.status(500).send({ message: "Server Error" });
@@ -88,7 +111,14 @@ app.post("/Tlogin", (req, res) => {
 
         // Generate JWT Token
         const token = jwt.sign(
-          { id: user.ID, username: user.username, ct_name: user.CT_NAME },
+          {
+            id: user.ID,
+            username: user.username,
+            ct_name: user.CT_NAME,
+            role: user.ROLES,
+            isAdmin: user.isAdmin,
+            classSection: user.classSection,
+          },
           process.env.SECRET_KEY,
           { expiresIn: "1h" } // Token expires in 1 hour
         );
@@ -190,7 +220,7 @@ app.get("/tdata", authenticateToken, (req, res) => {
 app.post("/teacher_classes", (req, res) => {
   const { username } = req.body;
   connection.query(
-    "SELECT class,section FROM teacher_classes WHERE username = ?",
+    "SELECT classesHandled FROM teachers WHERE username = ?",
     [username],
     (err, results) => {
       if (err) return res.status(500).send({ message: "Server Error" });
@@ -204,6 +234,20 @@ app.post("/teacher_classes", (req, res) => {
 app.post("/tablesName", (req, res) => {
   const { Classdetail } = req.body;
   const searchPattern = `%${Classdetail}%`;
+  connection.query(
+    "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
+    [searchPattern],
+    (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+      if (results.length === 0)
+        return res.status(404).send({ message: "No tests found:(" });
+      res.json(results);
+    }
+  );
+});
+//All test tables for principal
+app.post("/AlltablesName", (req, res) => {
+  const searchPattern = `%Exam%`;
   connection.query(
     "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
     [searchPattern],
@@ -229,6 +273,73 @@ app.post("/tableAnalysis", (req, res) => {
       if (results.length === 0)
         return res.status(404).send({ message: "No test data found:(" });
       res.json(results);
+    }
+  );
+});
+//new teacher addition
+app.post("/newteacher", async (req, res) => {
+  let hashedPassword;
+  const {
+    ct_name,
+    username,
+    password,
+    roles,
+    isAdmin,
+    classhandled,
+    classteacher,
+  } = req.body;
+  if (password) {
+    hashedPassword = await bcrypt.hash(password, 10);
+  }
+  if (!ct_name || !username || !hashedPassword || !roles || !classhandled) {
+    return res.status(400).send({ message: "Missing required fields" });
+  }
+  connection.query(
+    `INSERT INTO teachers (ct_name, username, password, roles, isAdmin, classesHandled, classSection) 
+    VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      ct_name,
+      username,
+      hashedPassword,
+      roles,
+      isAdmin,
+      classhandled,
+      classteacher,
+    ],
+    (err, results) => {
+      if (err) {
+        console.error("Database error:", err);
+        return res.status(500).send({ message: "Server Error" });
+      }
+
+      // Successful insertion
+      res.status(201).send({
+        message: "Teacher added successfully",
+        teacherId: results.insertId, // Return the inserted ID (if auto-increment is used)
+      });
+    }
+  );
+});
+app.post("/updateTeacher", (req, res) => {
+  const { username, roles, isAdmin, classhandled, classteacher } = req.body;
+  if (!username || !roles || !classhandled) {
+    return res.status(400).send({ message: "Missing required fields" });
+  }
+  connection.query(
+    `update teachers set ROLES=?,isAdmin=? , classesHandled=?,
+    classSection=? where username=?`,
+    [roles, isAdmin, classhandled, classteacher, username],
+    (err, results) => {
+      if (err) {
+        console.error("Database Error:", err);
+        return res.status(500).send({ message: "Server Error" });
+      }
+
+      if (results.affectedRows === 0) {
+        return res.status(404).send({ message: "username not found" });
+      }
+
+      res.status(200).send({ message: "Teacher updated successfully" });
     }
   );
 });

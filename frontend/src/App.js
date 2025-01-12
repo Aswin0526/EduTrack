@@ -2,10 +2,11 @@ import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./Pages/Login";
 import Cportal from "./Pages/Cportal";
-import ProtectedRoute from "./Components/ProtectedRoute";
+import Error404 from "./Pages/Error404";
 import { useState } from "react";
 import Tportal from "./Pages/Tportal";
 import JwtProtectedRoute from "./Components/JwtProtectedRoute";
+import TeacherManage from "./Pages/TeacherManage";
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -17,6 +18,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Login handleLogin={handleLogin} />} />
+        <Route path="/*" element={<Error404 />} />
         <Route
           path="/TDASHBOARD"
           element={
@@ -26,11 +28,19 @@ function App() {
           }
         />
         <Route
-          path="/CTDashboard"
+          path="/marksUpload"
           element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
+            <JwtProtectedRoute>
               <Cportal />
-            </ProtectedRoute>
+            </JwtProtectedRoute>
+          }
+        />
+        <Route
+          path="/teachermanage"
+          element={
+            <JwtProtectedRoute>
+              <TeacherManage />
+            </JwtProtectedRoute>
           }
         />
       </Routes>

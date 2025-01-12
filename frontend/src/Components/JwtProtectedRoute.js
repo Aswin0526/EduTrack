@@ -10,7 +10,6 @@ const JwtProtectedRoute = ({ children }) => {
     const chectToken = async () => {
       if (token) {
         const valid = await isTokenValid(token);
-        console.log(valid);
         setIsValid(valid); // Set the validity state
       } else {
         setIsValid(false); // No token found, invalid
