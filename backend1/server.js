@@ -78,7 +78,6 @@ app.post("/Tlogin", (req, res) => {
 
 const handleUpload = async (rows) => {
   try {
-    // Get list of tables
     const [tables] = await connection.promise().query("show tables");
     const tablesList = tables.map((field) =>
       field["Tables_in_wee2b_project1"].toLowerCase()
