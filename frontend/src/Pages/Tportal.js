@@ -18,7 +18,7 @@ const Tportal = () => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:4060/tdata", {
+      const response = await fetch("http://localhost:5000/tdata", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -29,7 +29,7 @@ const Tportal = () => {
   }, []);
   useEffect(() => {
     const fetchClassData = async () => {
-      const response = await fetch("http://localhost:4060/teacher_classes", {
+      const response = await fetch("http://localhost:5000/teacher_classes", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -73,7 +73,7 @@ const Tportal = () => {
   useEffect(() => {
     const retrivetable = async () => {
       if (data && data.role === "Principal") {
-        const response = await fetch("http://localhost:4060/AlltablesName", {
+        const response = await fetch("http://localhost:5000/AlltablesName", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -90,7 +90,7 @@ const Tportal = () => {
       try {
         let response;
         if (data && data.role !== "Principal") {
-          response = await fetch("http://localhost:4060/tablesName", {
+          response = await fetch("http://localhost:5000/tablesName", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -137,7 +137,7 @@ const Tportal = () => {
   }, [tests]);
   useEffect(() => {
     const fetchtestData = async () => {
-      const response = await fetch("http://localhost:4060/tableAnalysis", {
+      const response = await fetch("http://localhost:5000/tableAnalysis", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

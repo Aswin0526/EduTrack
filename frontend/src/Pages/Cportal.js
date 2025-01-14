@@ -4,6 +4,7 @@ import Ufooter from "../Components/Ufooter";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import not_allowed from "../assets/ERROR_404.png";
+
 function Cportal() {
   const location = useLocation();
   const { CLASS, SECTION } = location.state || {};
@@ -12,7 +13,7 @@ function Cportal() {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:4060/tdata", {
+      const response = await fetch("http://localhost:5000/tdata", {
         headers: { Authorization: `Bearer ${token}` },
       });
 

@@ -40,7 +40,7 @@ const TeacherManage = () => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:4060/tdata", {
+      const response = await fetch("http://localhost:5000/tdata", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -62,7 +62,7 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
-        const response = await fetch("http://localhost:4060/newteacher", {
+        const response = await fetch("http://localhost:5000/newteacher", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -97,7 +97,7 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
-        const response = await fetch("http://localhost:4060/updateTeacher", {
+        const response = await fetch("http://localhost:5000/updateTeacher", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

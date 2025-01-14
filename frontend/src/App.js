@@ -7,6 +7,8 @@ import { useState } from "react";
 import Tportal from "./Pages/Tportal";
 import JwtProtectedRoute from "./Components/JwtProtectedRoute";
 import TeacherManage from "./Pages/TeacherManage";
+import Pportal from "./Pages/Pportal";
+
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -43,6 +45,7 @@ function App() {
             </JwtProtectedRoute>
           }
         />
+        <Route path="/PDASHBOARD" element={<Pportal />} />
       </Routes>
     </Router>
   );

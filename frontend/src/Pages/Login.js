@@ -1,8 +1,11 @@
 import React, { useState, useRef } from "react";
 import "./Login.css";
 import logo from "../assets/logo.png";
+import { useNavigate } from "react-router-dom";
 
 function Login({ handleLogin }) {
+  const Navigate = useNavigate();
+
   const [TL, setTL] = useState(true);
   const [PL, setPL] = useState(false);
 
@@ -25,7 +28,7 @@ function Login({ handleLogin }) {
     const T_PASSWORD = T_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:4060/Tlogin", {
+      const response = await fetch("http://localhost:5000/Tlogin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -43,6 +46,49 @@ function Login({ handleLogin }) {
         window.location.href = "/TDASHBOARD";
       } else {
         alert(`Login failed: ${data.message}`);
+      }
+    } catch (error) {
+      console.error("Error:", error.message);
+      alert("There was an error with the login process.");
+    }
+  };
+
+  const P_username = useRef();
+  const P_password = useRef();
+
+  const handleSubmitP = async (e) => {
+    e.preventDefault();
+    const P_USERNAME = P_username.current.value;
+    const P_PASSWORD = P_password.current.value;
+
+    try {
+      const response = await fetch("http://localhost:4060/Plogin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: P_USERNAME,
+          password: P_PASSWORD,
+        }),
+      });
+
+      const data = await response.json();
+      console.log(data);
+      if (data.message === "Login successful") {
+        const user_data = data.userdata;
+        console.log(user_data);
+        Navigate("/PDASHBOARD", {
+          state: {
+            student_name: user_data.student_name,
+            username: user_data.username,
+            roll_no: user_data.roll_no,
+            student_class: user_data.student_class,
+            section: user_data.section,
+          },
+        });
+      } else {
+        alert("Login failed");
       }
     } catch (error) {
       console.error("Error:", error.message);
@@ -90,14 +136,16 @@ function Login({ handleLogin }) {
 
           <div className={`l3 ${PL ? "" : "hidden"}`}>
             <h5>Parent's Login</h5>
-            <form>
+            <form onSubmit={handleSubmitP}>
               <input
+                ref={P_username}
                 type="text"
                 name="username"
                 placeholder="Username*"
                 required
               />
               <input
+                ref={P_password}
                 type="password"
                 name="pass"
                 placeholder="Password*"

@@ -9,7 +9,7 @@ const Error404 = () => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:4060/tdata", {
+      const response = await fetch("http://localhost:5000/tdata", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
