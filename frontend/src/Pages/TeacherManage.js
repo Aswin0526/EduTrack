@@ -64,15 +64,7 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
-<<<<<<< HEAD
         const response = await fetch("http://localhost:5000/newteacher", {
-=======
-        if (teacheroption === "ClassTeacher" && classteacher.length > 3) {
-          alert("Classteacher of: length should be less than 4 characters");
-          return;
-        }
-        const response = await fetch("http://localhost:4060/newteacher", {
->>>>>>> b6e897bf6fe8d86150b24ed3ac97dbfeb628aa25
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -107,15 +99,7 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
-<<<<<<< HEAD
         const response = await fetch("http://localhost:5000/updateTeacher", {
-=======
-        if (teacheroption === "ClassTeacher" && classteacher.length > 3) {
-          alert("Classteacher of: length should be less than 4 characters");
-          return;
-        }
-        const response = await fetch("http://localhost:4060/updateTeacher", {
->>>>>>> b6e897bf6fe8d86150b24ed3ac97dbfeb628aa25
           method: "POST",
           headers: {
             "Content-Type": "application/json",

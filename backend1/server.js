@@ -34,7 +34,7 @@ app.post("/CTlogin", (req, res) => {
   const { username, password } = req.body;
 
   connection.query(
-    "SELECT username, password, ID, CT_NAME FROM teachers WHERE username = ?",
+    "SELECT username, password, ID, CT_NAME,classSection FROM teachers WHERE username = ?",
     [username],
     async (err, results) => {
       if (err) return res.status(500).send("Server error");
@@ -42,8 +42,6 @@ app.post("/CTlogin", (req, res) => {
         return res.status(401).send({ message: "invalid credentials" });
 
       const user = results[0];
-      const CLASS = user.CLASS;
-      const SECTION = user.SECTION;
 
       if (!user.password) {
         return res
@@ -66,6 +64,7 @@ app.post("/CTlogin", (req, res) => {
             username: user.username,
             ct_name: user.CT_NAME,
             role: user.ROLES,
+            classSection: user.classSection,
           },
           process.env.SECRET_KEY,
           { expiresIn: "1h" } // Token expires in 1 hour
@@ -94,7 +93,6 @@ app.post("/Tlogin", (req, res) => {
       }
 
       const user = results[0];
-      console.log(user);
 
       // Check if the password column is present and not undefined
       if (!user.password) {
@@ -137,46 +135,60 @@ app.post("/Tlogin", (req, res) => {
 const handleUpload = async (rows) => {
   try {
     // Get list of tables
-    const [tables] = await connection.promise().query("show tables");
+    console.log(rows);
+    const [tables] = await connection.promise().query("SHOW TABLES");
     const tablesList = tables.map((field) =>
-      field["Tables_in_wee2b_project1"].toLowerCase()
+      Object.values(field)[0].toLowerCase()
     );
 
-    const TABLE = `EXAM_${rows[rows.length - 1][0]}_${
-      rows[rows.length - 1][1]
-    }${rows[rows.length - 1][2]}`;
+    const examName = rows[rows.length - 1][0];
+    const className = rows[rows.length - 1][1];
+    const section = rows[rows.length - 1][2];
+    const tableName = `EXAM_${examName}_${className}${section}`.toUpperCase();
 
-    if (tablesList.includes(TABLE.toLowerCase())) {
-      await connection.promise().query(`DELETE FROM ${TABLE}`);
+    // Check if the table exists
+    if (tablesList.includes(tableName.toLowerCase())) {
+      await connection.promise().query(`DELETE FROM ${tableName}`);
     } else {
-      const createTable = `CREATE TABLE ${TABLE} (
+      const createTableQuery = `
+        CREATE TABLE ${tableName} (
         SNO INT,
         ROLLNO INT PRIMARY KEY,
         STUDENTNAME VARCHAR(255),
         FATHERNAME VARCHAR(255),
         MOTHERNAME VARCHAR(255),
-        FATHERMNO VARCHAR(255),
+        FATHERMNO BIGINT,
+        MOTHERMNO BIGINT,
         EMAIL VARCHAR(255),
-        SCIENCE INT,
-        MATHS INT,
-        L1 INT,
-        L2 INT,
-        SOCIALSTUDIES INT
-      )`;
-      await connection.promise().query(createTable);
+        SCIENCE FLOAT,
+        MATHS FLOAT,       
+        L1 FLOAT,
+        L2 FLOAT,
+        SOCIALSTUDIES FLOAT,
+        PASSMARK FLOAT,
+        OBTAINEDMARK FLOAT,
+        TOTALMARK FLOAT,
+        ATTENDANCE FLOAT
+      );
+      `;
+      await connection.promise().query(createTableQuery);
     }
 
-    const INSERT_DATA = `INSERT INTO ${TABLE} (SNO, ROLLNO, STUDENTNAME, FATHERNAME, MOTHERNAME, FATHERMNO, EMAIL, SCIENCE, MATHS, L1, L2, SOCIALSTUDIES) VALUES ?`;
-
+    // Prepare the data rows for insertion (exclude metadata row)
     const dataRows = rows.slice(2, -1);
 
+    // Insert rows into the table
+    const insertQuery = `
+      INSERT INTO ${tableName} 
+      (SNO, ROLLNO, STUDENTNAME, FATHERNAME, MOTHERNAME, FATHERMNO, MOTHERMNO, EMAIL, 
+       SCIENCE, MATHS, L1, L2, SOCIALSTUDIES, PASSMARK, OBTAINEDMARK, TOTALMARK, ATTENDANCE) 
+      VALUES ?
+    `;
+
     await connection.promise().beginTransaction();
-
-    for (const row of dataRows) {
-      await connection.promise().query(INSERT_DATA, [[row]]);
-    }
-
+    await connection.promise().query(insertQuery, [dataRows]);
     await connection.promise().commit();
+
     return true;
   } catch (error) {
     console.error("Error in handleUpload:", error);
@@ -189,18 +201,17 @@ const handleUpload = async (rows) => {
 };
 
 app.post("/marksheet", async (req, res) => {
+  const rows = req.body;
   try {
-    const rows = req.body;
-    const success = await handleUpload(rows);
-
-    if (success) {
-      res.sendStatus(200);
+    const result = await handleUpload(rows);
+    if (result) {
+      res.status(200).json({ message: "Data uploaded successfully!" });
     } else {
-      res.sendStatus(500);
+      res.status(500).json({ message: "Failed to upload data!" });
     }
   } catch (error) {
-    console.error("Error in /marksheet endpoint:", error);
-    res.sendStatus(500);
+    console.error("Error handling /marksheet endpoint:", error);
+    res.status(500).json({ message: "Server error" });
   }
 });
 //jwt auth

@@ -2,13 +2,12 @@ import Uheader from "../Components/Uheader";
 import Main from "../Components/Main";
 import Ufooter from "../Components/Ufooter";
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
 import not_allowed from "../assets/ERROR_404.png";
 
 function Cportal() {
-  const location = useLocation();
-  const { CLASS, SECTION } = location.state || {};
   const [data, setdata] = useState();
+  const [Class, setClass] = useState();
+  const [Section, setSection] = useState();
   useEffect(() => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
@@ -18,6 +17,8 @@ function Cportal() {
       });
 
       const temp_data = await response.json();
+      setClass(parseInt(temp_data.classSection.match(/^\d+/)[0], 10));
+      setSection(temp_data.classSection.match(/[A-Za-z]$/)[0]);
       setdata(temp_data);
     };
     fetchData();
@@ -40,7 +41,7 @@ function Cportal() {
         />
       )}
       {data && data.classSection !== null ? (
-        <Main CLASS={CLASS} SECTION={SECTION} />
+        <Main CLASS={Class} SECTION={Section} />
       ) : (
         <div className="w-full h-screen flex flex-col justify-center items-center">
           <img
