@@ -191,7 +191,7 @@ const Tportal = () => {
           classSection={data.classSection}
           username={data.username}
         >
-          <div className="body flex flex-col w-full align-middle p-5 lg:p-20 pag-3 md:gap-4 lg:gap-6">
+          <div className="body flex flex-col w-full align-middle p-5 lg:p-10 md:gap-4 lg:gap-6">
             <div className="title  flex">
               {data && (
                 <div className="flex flex-col w-full align-middle mr-auto  gap-2">

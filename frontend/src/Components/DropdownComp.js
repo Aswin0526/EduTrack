@@ -22,9 +22,13 @@ const DropdownComp = ({ children, visible, setvisible, value }) => {
   return (
     <div className="relative drop-button p-3">
       <button
-        className={`p-3 bg-violet-800 text-white rounded-lg hover:bg-blue-100 hover:text-violet-800
-          text-sm lg:text-lg transition-all ease-in-out duration-500 flex align-middle items-center gap-3 
-          ${visible ? "border-2 border-violet-200   text-white" : ""}`}
+        className={`p-3 bg-violet-800  rounded-lg hover:bg-violet-100 hover:text-violet-800
+          text-sm lg:text-lg  flex align-middle items-center gap-3 
+          ${
+            visible
+              ? "border-2 border-violet-200  bg-violet-100  text-violet-800"
+              : "text-white"
+          }`}
         onClick={() => {
           setvisible(!visible);
         }}

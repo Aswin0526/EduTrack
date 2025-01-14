@@ -3,6 +3,7 @@ import Main from "../Components/Main";
 import Ufooter from "../Components/Ufooter";
 import React, { useEffect, useState } from "react";
 import not_allowed from "../assets/ERROR_404.png";
+import Layout from "../Components/Layout";
 
 function Cportal() {
   const [data, setdata] = useState();
@@ -32,29 +33,31 @@ function Cportal() {
   }, []);
 
   return (
-    <div className="cportal">
+    <>
       {data && (
-        <Uheader
+        <Layout
           isAdmin={data.isAdmin}
           classSection={data.classSection}
           username={data.username}
-        />
+        >
+          <div className="cportal">
+            {data && data.classSection !== null ? (
+              <Main CLASS={Class} SECTION={Section} />
+            ) : (
+              <div className="w-full h-screen flex flex-col justify-center items-center">
+                <img
+                  src={not_allowed}
+                  className="w-[600px] h-[600px] scale-50 lg:scale-100"
+                />
+                <span className="text-lg md:text-xl lg:text-2xl">
+                  Error 404 Page not found:(
+                </span>
+              </div>
+            )}
+          </div>
+        </Layout>
       )}
-      {data && data.classSection !== null ? (
-        <Main CLASS={Class} SECTION={Section} />
-      ) : (
-        <div className="w-full h-screen flex flex-col justify-center items-center">
-          <img
-            src={not_allowed}
-            className="w-[600px] h-[600px] scale-50 lg:scale-100"
-          />
-          <span className="text-lg md:text-xl lg:text-2xl">
-            Error 404 Page not found:(
-          </span>
-        </div>
-      )}
-      <Ufooter />
-    </div>
+    </>
   );
 }
 

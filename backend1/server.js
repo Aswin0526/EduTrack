@@ -291,12 +291,32 @@ app.post("/tableAnalysis", (req, res) => {
 });
 app.post("/teachers", (req, res) => {
   connection.query(
-    `SELECT id,username,ct_name,roles,classSection,classesHandled FROM teachers;`,
+    `SELECT id,username,ct_name,roles,classSection,classesHandled,isAdmin FROM teachers;`,
     (err, results) => {
       if (err) return res.status(500).send({ message: "Server Error" });
       if (results.length === 0)
         return res.status(404).send({ message: "No test data found:(" });
       res.json(results);
+    }
+  );
+});
+//search teacher
+app.post("/teacher/:id", (req, res) => {
+  const id = req.params.id;
+  if (!id) {
+    return res.status(404).send({ message: "cannot read id" });
+  }
+  connection.query(
+    `Select id,username,ct_name,roles,classSection,classesHandled,isAdmin from teachers
+    where id= ? `,
+    [id],
+    async (err, results) => {
+      if (err) return res.status(500).send({ message: "Server error" });
+      if (results.length === 0)
+        return res.status(401).send({ message: "No Teacher found" });
+
+      const user = results[0];
+      res.json(user);
     }
   );
 });
@@ -345,14 +365,14 @@ app.post("/newteacher", async (req, res) => {
   );
 });
 app.post("/updateTeacher", (req, res) => {
-  const { username, roles, isAdmin, classhandled, classteacher } = req.body;
-  if (!username || !roles || !classhandled) {
+  const { id, roles, isAdmin, classhandled, classteacher } = req.body;
+  if (!id || !roles || !classhandled) {
     return res.status(400).send({ message: "Missing required fields" });
   }
   connection.query(
     `update teachers set ROLES=?,isAdmin=? , classesHandled=?,
-    classSection=? where username=?`,
-    [roles, isAdmin, classhandled, classteacher, username],
+    classSection=? where id=?`,
+    [roles, isAdmin, classhandled, classteacher, id],
     (err, results) => {
       if (err) {
         console.error("Database Error:", err);

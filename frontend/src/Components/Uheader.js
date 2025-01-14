@@ -56,7 +56,7 @@ function Uheader({ isAdmin, classSection, username, children }) {
                   Upload Marks
                 </div>
               )}
-              {isAdmin && isAdmin === 1 && (
+              {isAdmin === 1 && (
                 <div
                   className="flex items-center align-middle gap-2 w-full p-2 pl-4 
                     pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
@@ -110,7 +110,7 @@ function Uheader({ isAdmin, classSection, username, children }) {
               Upload Marks
             </div>
           )}
-          {isAdmin && isAdmin === 1 && (
+          {isAdmin === 1 && (
             <div
               className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
                      hover:bg-violet-400 hover:text-white hover:cursor-pointer"
