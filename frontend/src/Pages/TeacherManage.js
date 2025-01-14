@@ -14,16 +14,18 @@ const TeacherManage = () => {
   const [password, setpassword] = React.useState("");
   const [classhandled, setclasshandled] = React.useState("");
   const [data, setdata] = React.useState();
-  const handletoggler = (event, newAlignment) => {
-    settoggler(newAlignment);
-    setteacheroption("Teacher");
-    setisAdmin("NO");
-    setteachername("");
-    setclassteacher("");
-    setusername("");
-    setpassword("");
-    setclasshandled("");
-  };
+  useEffect(() => {
+    const handletoggler = () => {
+      setteacheroption("Teacher");
+      setisAdmin("NO");
+      setteachername("");
+      setclassteacher("");
+      setusername("");
+      setpassword("");
+      setclasshandled("");
+    };
+    handletoggler();
+  }, [toggler]);
   function normalizeString(input) {
     return input.toUpperCase().replace(/\s+/g, "");
   }
@@ -62,7 +64,15 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
+<<<<<<< HEAD
         const response = await fetch("http://localhost:5000/newteacher", {
+=======
+        if (teacheroption === "ClassTeacher" && classteacher.length > 3) {
+          alert("Classteacher of: length should be less than 4 characters");
+          return;
+        }
+        const response = await fetch("http://localhost:4060/newteacher", {
+>>>>>>> b6e897bf6fe8d86150b24ed3ac97dbfeb628aa25
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -97,7 +107,15 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
+<<<<<<< HEAD
         const response = await fetch("http://localhost:5000/updateTeacher", {
+=======
+        if (teacheroption === "ClassTeacher" && classteacher.length > 3) {
+          alert("Classteacher of: length should be less than 4 characters");
+          return;
+        }
+        const response = await fetch("http://localhost:4060/updateTeacher", {
+>>>>>>> b6e897bf6fe8d86150b24ed3ac97dbfeb628aa25
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -136,11 +154,7 @@ const TeacherManage = () => {
                 <h1 className="text-violet-800 text-3xl font-bold">
                   Teacher manager
                 </h1>
-                <ColorToggleButton
-                  toggler={toggler}
-                  settoggler={settoggler}
-                  handletoggle={handletoggler}
-                >
+                <ColorToggleButton>
                   <div
                     className={`border-2 border-gray-200 p-3 rounded-2xl 
                     rounded-tr-none rounded-br-none ${
