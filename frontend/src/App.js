@@ -45,7 +45,14 @@ function App() {
             </JwtProtectedRoute>
           }
         />
-        <Route path="/PDASHBOARD" element={<Pportal />} />
+        <Route
+          path="/PDASHBOARD"
+          element={
+            <JwtProtectedRoute>
+              <Pportal />
+            </JwtProtectedRoute>
+          }
+        />
       </Routes>
     </Router>
   );

@@ -7,7 +7,7 @@ import { FaChalkboardTeacher } from "react-icons/fa";
 import { GrUpgrade } from "react-icons/gr";
 import { FaSignOutAlt } from "react-icons/fa";
 
-function Uheader({ isAdmin, classSection, username }) {
+function Uheader({ isAdmin, classSection, username, children }) {
   const SCHOOL_NAME = "RESERVE BANK STAFF QUARTERS SCHOOL";
   const MOTO = "EDUCATE - ENRICH - EMPOWER";
   const [sidemenu, setsidemenu] = useState(false);
@@ -15,26 +15,23 @@ function Uheader({ isAdmin, classSection, username }) {
   const location = useLocation(); // Get the current route
 
   return (
-    <div
-      className="Uheader flex align-middle justify-center items-center
+    <div className="relative w-full h-screen flex flex-col gap-2">
+      <div
+        className="Uheader flex align-middle justify-center items-center
      p-5 border-2 border-gray-300 rounded-xl m-2
      shadow-[0_3px_10px_rgb(0,0,0,0.2)]"
-    >
-      <div className="mr-auto flex items-center gap-3">
-        <div className="logo w-[70px] h-[70px]">
-          <img src={logo} alt="School Logo" />
+      >
+        <div className="mr-auto flex items-center gap-3">
+          <div className="logo w-[70px] h-[70px]">
+            <img src={logo} alt="School Logo" />
+          </div>
+          <div className="title text-md md:text-lg lg:text-xl text-violet-800">
+            <h2 className="schname">{SCHOOL_NAME}</h2>
+            <h4 className="schmoto">{MOTO}</h4>
+          </div>
         </div>
-        <div className="title text-md md:text-lg lg:text-xl text-violet-800">
-          <h2 className="schname">{SCHOOL_NAME}</h2>
-          <h4 className="schmoto">{MOTO}</h4>
-        </div>
-      </div>
 
-      {/* Hide this div if the current path is '/PDASHBOARD' */}
-      {location.pathname !== "/PDASHBOARD" && (
-        <div
-          className="text-4xl relative rounded-2xl ml-auto hover:cursor-pointer"
-        >
+        <div className="text-4xl relative rounded-2xl ml-auto hover:cursor-pointer">
           <CiCircleMore
             onClick={() => {
               setsidemenu(!sidemenu);
@@ -47,7 +44,7 @@ function Uheader({ isAdmin, classSection, username }) {
             border-gray text-sm lg:text-lg rounded-lg rounded-tr-none bg-white right-5 min-w-60 "
               ref={sidemenuRef}
             >
-              {classSection !== null && (
+              {classSection && classSection !== null && (
                 <div
                   className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
                   onClick={() => {
@@ -59,7 +56,7 @@ function Uheader({ isAdmin, classSection, username }) {
                   Upload Marks
                 </div>
               )}
-              {isAdmin === 1 && (
+              {isAdmin && isAdmin === 1 && (
                 <div
                   className="flex items-center align-middle gap-2 w-full p-2 pl-4 
                     pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
@@ -93,7 +90,65 @@ function Uheader({ isAdmin, classSection, username }) {
             </div>
           )}
         </div>
-      )}
+      </div>
+      {/* desktop nav */}
+      <div className="w-full h-full flex  overflow-hidden">
+        <div
+          className="w-[25%] hidden  lg:flex flex-col max-h-full border-2 border-gray-200 m-4 
+        shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl"
+        >
+          {classSection && classSection !== null && (
+            <div
+              className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
+               hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+              onClick={() => {
+                setsidemenu(false);
+                window.location.href = "/marksUpload";
+              }}
+            >
+              <GrUpgrade />
+              Upload Marks
+            </div>
+          )}
+          {isAdmin && isAdmin === 1 && (
+            <div
+              className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
+                     hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+              onClick={() => {
+                setsidemenu(false);
+                window.location.href = "/teachermanage";
+              }}
+            >
+              <FaChalkboardTeacher />
+              Manage teachers
+            </div>
+          )}
+          <div
+            className="flex items-center align-middle gap-2 w-full p-4   text-lg rounded-xl
+                 hover:bg-red-400 hover:text-white hover:cursor-pointer"
+            onClick={() => {
+              setsidemenu(false);
+              localStorage.removeItem("token");
+              window.location.reload();
+            }}
+          >
+            <FaSignOutAlt />
+            Sign Out
+          </div>
+          <div
+            className="flex items-center align-middle gap-2 w-full p-2 pl-4 
+                  pr-4 text-sm text-black mt-auto"
+          >
+            SignInAS:<span className="ml-1 font-bold"> {username}</span>
+          </div>
+        </div>
+        <div
+          className="w-full lg:w-[75%]  border-2 border-gray-200
+        rounded-xl h-[95%] m-4 shadow-[0_3px_10px_rgb(0,0,0,0.2)] overflow-y-auto overflow-x-hidden"
+        >
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

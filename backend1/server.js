@@ -260,7 +260,7 @@ app.post("/tablesName", (req, res) => {
 });
 //All test tables for principal
 app.post("/AlltablesName", (req, res) => {
-  const searchPattern = `%Exam%`;
+  const searchPattern = `Exam%`;
   connection.query(
     "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
     [searchPattern],
@@ -281,6 +281,17 @@ app.post("/tableAnalysis", (req, res) => {
   connection.query(
     `SELECT * FROM \`${testdetail}\`;`,
     [testdetail],
+    (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+      if (results.length === 0)
+        return res.status(404).send({ message: "No test data found:(" });
+      res.json(results);
+    }
+  );
+});
+app.post("/teachers", (req, res) => {
+  connection.query(
+    `SELECT id,username,ct_name,roles,classSection,classesHandled FROM teachers;`,
     (err, results) => {
       if (err) return res.status(500).send({ message: "Server Error" });
       if (results.length === 0)
@@ -355,6 +366,63 @@ app.post("/updateTeacher", (req, res) => {
       res.status(200).send({ message: "Teacher updated successfully" });
     }
   );
+});
+
+//parents login
+app.post("/Plogin", (req, res) => {
+  const { username, password } = req.body;
+
+  connection.query(
+    "SELECT username, password, student_name,roll_no,class,section FROM parentslogin WHERE username = ?",
+    [username],
+    async (err, results) => {
+      if (err) return res.status(500).send({ message: "Server Error" });
+
+      if (results.length === 0) {
+        return res.status(401).send({ message: "Invalid credentials." });
+      }
+
+      const user = results[0];
+
+      // Check if the password column is present and not undefined
+      if (!user.password) {
+        return res
+          .status(500)
+          .send({ message: "Password not found in the database." });
+      }
+
+      try {
+        // Compare plaintext and hashed password
+        const isValidPassword = await bcrypt.compare(password, user.password);
+
+        if (!isValidPassword) {
+          return res.status(401).send({ message: "Invalid credentials." });
+        }
+
+        // Generate JWT Token
+        const token = jwt.sign(
+          {
+            username: user.username,
+            student_name: user.student_name,
+            roll_no: user.roll_no,
+            student_class: user.class,
+            section: user.section,
+          },
+          process.env.SECRET_KEY,
+          { expiresIn: "1h" } // Token expires in 1 hour
+        );
+
+        res.json({ token: token });
+      } catch (err) {
+        console.error("Error validating password:", err);
+        res.status(500).send({ message: "Server Error" });
+      }
+    }
+  );
+});
+//get data of student for parents login using route
+app.get("/pdata", authenticateToken, (req, res) => {
+  res.json(req.user);
 });
 
 app.listen(process.env.PORT, () => {

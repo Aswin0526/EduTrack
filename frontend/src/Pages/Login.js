@@ -40,7 +40,6 @@ function Login({ handleLogin }) {
       });
 
       const data = await response.json();
-      console.log(data);
       if (data.token) {
         localStorage.setItem("token", data.token);
         window.location.href = "/TDASHBOARD";
@@ -55,14 +54,53 @@ function Login({ handleLogin }) {
 
   const P_username = useRef();
   const P_password = useRef();
+  //commenting out old login logic (aswin)
+  // const handleSubmitP = async (e) => {
+  //   e.preventDefault();
+  //   const P_USERNAME = P_username.current.value;
+  //   const P_PASSWORD = P_password.current.value;
 
+  //   try {
+  //     const response = await fetch("http://localhost:4060/Plogin", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         username: P_USERNAME,
+  //         password: P_PASSWORD,
+  //       }),
+  //     });
+
+  //     const data = await response.json();
+  //     console.log(data);
+  //     if (data.message === "Login successful") {
+  //       const user_data = data.userdata;
+  //       console.log(user_data);
+  //       Navigate("/PDASHBOARD", {
+  //         state: {
+  //           student_name: user_data.student_name,
+  //           username: user_data.username,
+  //           roll_no: user_data.roll_no,
+  //           student_class: user_data.student_class,
+  //           section: user_data.section,
+  //         },
+  //       });
+  //     } else {
+  //       alert("Login failed");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error:", error.message);
+  //     alert("There was an error with the login process.");
+  //   }
+  // };
   const handleSubmitP = async (e) => {
     e.preventDefault();
     const P_USERNAME = P_username.current.value;
     const P_PASSWORD = P_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:4060/Plogin", {
+      const response = await fetch("http://localhost:5000/Plogin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,28 +112,17 @@ function Login({ handleLogin }) {
       });
 
       const data = await response.json();
-      console.log(data);
-      if (data.message === "Login successful") {
-        const user_data = data.userdata;
-        console.log(user_data);
-        Navigate("/PDASHBOARD", {
-          state: {
-            student_name: user_data.student_name,
-            username: user_data.username,
-            roll_no: user_data.roll_no,
-            student_class: user_data.student_class,
-            section: user_data.section,
-          },
-        });
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = "/PDASHBOARD";
       } else {
-        alert("Login failed");
+        alert(`Login failed: ${data.message}`);
       }
     } catch (error) {
       console.error("Error:", error.message);
       alert("There was an error with the login process.");
     }
   };
-
   return (
     <div className="nav">
       <div className="logincard">

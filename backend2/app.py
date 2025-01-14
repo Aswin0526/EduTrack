@@ -40,62 +40,63 @@ try:
         print("MySQL connection established successfully.")
 except Exception as e:
     print(f"Failed to connect to MySQL: {e}")
+#login logic switched to node
 
-@app.route('/Plogin', methods=['POST'])
-def plogin():
-    data = request.json
-    username = data.get('username')
-    password = data.get('password')
+# @app.route('/Plogin', methods=['POST'])
+# def plogin():
+#     data = request.json
+#     username = data.get('username')
+#     password = data.get('password')
 
-    if not username or not password:
-        return jsonify({"message": "Username and password are required"}), 400
+#     if not username or not password:
+#         return jsonify({"message": "Username and password are required"}), 400
 
-    try:
-        # Query to get user data
-        cursor = mysql.connection.cursor()
-        query = """
-            SELECT username, student_name, password, roll_no, class, section
-            FROM parentslogin
-            WHERE username = %s
-        """
-        cursor.execute(query, (username,))
-        user = cursor.fetchone()
-        cursor.close()
+#     try:
+#         # Query to get user data
+#         cursor = mysql.connection.cursor()
+#         query = """
+#             SELECT username, student_name, password, roll_no, class, section
+#             FROM parentslogin
+#             WHERE username = %s
+#         """
+#         cursor.execute(query, (username,))
+#         user = cursor.fetchone()
+#         cursor.close()
 
-        if not user:
-            logger.warning(f"Invalid login attempt for username: {username}")
-            return jsonify({"message": "Invalid credentials"}), 401
+#         if not user:
+#             logger.warning(f"Invalid login attempt for username: {username}")
+#             return jsonify({"message": "Invalid credentials"}), 401
 
-        # Map the result to proper keys
-        user_data = {
-            "username": user[0],
-            "student_name": user[1],
-            "password": user[2],
-            "roll_no": user[3],
-            "class": user[4],
-            "section": user[5],
-        }
+#         # Map the result to proper keys
+#         user_data = {
+#             "username": user[0],
+#             "student_name": user[1],
+#             "password": user[2],
+#             "roll_no": user[3],
+#             "class": user[4],
+#             "section": user[5],
+#         }
 
-        data = {
-            "username": user[0],
-            "student_name": user[1],
-            "roll_no": user[3],
-            "student_class": user[4],
-            "section": user[5],
-        }
-        print(data)
+#         data = {
+#             "username": user[0],
+#             "student_name": user[1],
+#             "roll_no": user[3],
+#             "student_class": user[4],
+#             "section": user[5],
+#         }
+#         print(data)
 
-        # Validate password
-        if not bcrypt.checkpw(password.encode('utf-8'), user_data["password"].encode('utf-8')):
-            logger.warning(f"Invalid password for username: {username}")
-            return jsonify({"message": "Invalid credentials"}), 401
+#         # Validate password
+#         if not bcrypt.checkpw(password.encode('utf-8'), user_data["password"].encode('utf-8')):
+#             logger.warning(f"Invalid password for username: {username}")
+#             return jsonify({"message": "Invalid credentials"}), 401
 
-        logger.info(f"Successful login for username: {username}")
-        return jsonify({"message": "Login successful" , "userdata": data}), 200
+#         logger.info(f"Successful login for username: {username}")
+#         return jsonify({"message": "Login successful" , "userdata": data}), 200
 
-    except Exception as e:
-        logger.error(f"Server Error: {e}")
-        return jsonify({"message": "Server Error"}), 500
+#     except Exception as e:
+#         logger.error(f"Server Error: {e}")
+#         return jsonify({"message": "Server Error"}), 500
 
 @app.route('/exams', methods=['GET'])
 def exams():

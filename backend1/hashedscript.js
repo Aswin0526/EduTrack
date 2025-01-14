@@ -19,14 +19,14 @@ connection.connect((err) => {
 
   // Fetch all users with plaintext passwords
   connection.query(
-    "SELECT username, password FROM teachers",
+    "SELECT username, password FROM parentslogin",
     async (err, users) => {
       if (err) throw err;
 
       for (const user of users) {
         const hashedPassword = await bcrypt.hash(user.password, 10); // Hash the plaintext password
         connection.query(
-          "UPDATE teachers SET password = ? WHERE username = ?",
+          "UPDATE parentslogin SET password = ? WHERE username = ?",
           [hashedPassword, user.username],
           (err) => {
             if (err) throw err;
