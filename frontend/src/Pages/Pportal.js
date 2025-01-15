@@ -70,14 +70,11 @@ function Pportal() {
         "http://localhost:4060/view-results",
         requestData
       );
-      setResultData(response.data.results);
-      console.log(resultData);
+      setResultData(rearrangeData(response.data.results));
     } catch (error) {
       console.error("Error fetching results:", error);
     }
   };
-
-  console.log("resultdata", resultData);
 
   const closePopup = () => {
     setShowPopup(false);
@@ -91,6 +88,34 @@ function Pportal() {
     ) : (
       <span className="text-red-500">{mark}</span>
     );
+  };
+
+  const rearrangeData = (data) => {
+    const fixedKeys = ["rollno", "name", "Rank", "totalMarks", "obtainedMarks"];
+
+    // Separate fixed keys and subjects
+    const fixedData = {};
+    const subjectData = {};
+
+    // Split the data into fixed keys and subjects
+    for (const [key, value] of Object.entries(data)) {
+      if (fixedKeys.includes(key)) {
+        fixedData[key] = value;
+      } else {
+        subjectData[key] = value;
+      }
+    }
+
+    // Rearrange the fixed data to the specified order
+    const orderedData = {};
+    fixedKeys.forEach((key) => {
+      if (fixedData[key] !== undefined) {
+        orderedData[key] = fixedData[key];
+      }
+    });
+
+    // Merge fixed keys and subjects
+    return { ...orderedData, ...subjectData };
   };
 
   return (
@@ -155,7 +180,8 @@ function Pportal() {
                         </h3>
                         <button
                           onClick={() => handleViewResults(exam)}
-                          className="mt-4 bg-blue-500 text-white font-medium py-2 px-4 rounded-md hover:bg-blue-600 transition duration-300"
+                          className="mt-4 bg-violet-800 text-white font-medium py-2 px-4 rounded-md hover:bg-violet-100
+                           hover:text-violet-800"
                         >
                           View Results
                         </button>
@@ -173,9 +199,9 @@ function Pportal() {
             {/* Popup Modal */}
             {showPopup && (
               <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div className="bg-white w-11/12 md:w-9/12 lg:w-3/4 max-h-[80vh] overflow-y-auto rounded-lg shadow-lg">
+                <div className="bg-white w-11/12 md:w-9/12 lg:w-3/4 max-h-[80vh]   rounded-lg shadow-lg">
                   {/* Header with Close Button */}
-                  <div className="flex justify-between items-center p-4 bg-blue-500 text-white">
+                  <div className="flex justify-between items-center p-4 bg-violet-800 text-white">
                     <h2 className="text-xl font-semibold">
                       Exam Results: {selectedExam}
                     </h2>
@@ -188,7 +214,7 @@ function Pportal() {
                   </div>
 
                   {/* Results Section */}
-                  <div className="p-6">
+                  <div className="p-6 max-h-[70vh] overflow-y-auto">
                     {resultData &&
                     typeof resultData === "object" &&
                     Object.keys(resultData).length > 0 ? (
@@ -201,14 +227,20 @@ function Pportal() {
                         </thead>
                         <tbody>
                           {Object.entries(resultData).map(
-                            ([key, value], index) => (
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
-                                  {key.replace(/([A-Z])/g, " $1")}:
-                                </td>
-                                <td className="px-4 py-2">{value}</td>
-                              </tr>
-                            )
+                            ([key, value], index) => {
+                              return (
+                                <>
+                                  {key !== "email" && key !== "fathermno" && (
+                                    <tr key={index}>
+                                      <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
+                                        {key.replace(/([A-Z])/g, " $1")}:
+                                      </td>
+                                      <td className="px-4 py-2">{value}</td>
+                                    </tr>
+                                  )}
+                                </>
+                              );
+                            }
                           )}
                         </tbody>
                       </table>

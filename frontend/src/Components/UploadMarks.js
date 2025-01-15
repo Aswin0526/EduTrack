@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { FaDownload } from "react-icons/fa6";
+import { FaCloudUploadAlt } from "react-icons/fa";
+import { RiContactsBookUploadFill } from "react-icons/ri";
+import { MdOutlineUpload } from "react-icons/md";
 
 function UploadMarks({ CLASS, SECTION }) {
   const [exam, setExam] = useState("");
@@ -9,7 +13,7 @@ function UploadMarks({ CLASS, SECTION }) {
   const [totalMarks, setTotalMarks] = useState(0);
   const [tableData, setTableData] = useState([]);
   const [email, setEmail] = useState("");
-
+  const [Download, setDownload] = useState();
   useEffect(() => {
     // Fetch the email when the component mounts
     const fetchEmail = async () => {
@@ -107,7 +111,7 @@ function UploadMarks({ CLASS, SECTION }) {
         name: row.name,
         fathermno: row.fathermno,
         email: row.email,
-        totalMarks,
+        totalMarks: totalMarks * subjects.length,
         obtainedMarks: calculateObtainedMarks(row.marks),
         individualMarks: row.marks,
       })),
@@ -120,12 +124,43 @@ function UploadMarks({ CLASS, SECTION }) {
         preparedData,
       });
       alert("Marks successfully uploaded!");
+      setDownload(true);
     } catch (error) {
       console.error("Error uploading marks:", error);
       alert("Failed to upload marks. Please try again.");
     }
   };
+  const handleDownload = async () => {
+    if (CLASS && SECTION && exam) {
+      try {
+        const response = await axios.get("http://localhost:5000/export", {
+          params: {
+            Class: CLASS,
+            Section: SECTION,
+            test: exam,
+          },
+          responseType: "blob", // Ensure the response is treated as a file for download
+        });
 
+        // Create a blob from the response and trigger the download
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute(
+          "download",
+          `Exam_${exam}_${CLASS}_${SECTION}_Data.xlsx`
+        ); // Modify the filename as needed
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        alert("Data is being downloaded. Please wait.");
+      } catch (err) {
+        console.error("Error Downloading data:(", err);
+        alert("Failed to Download marks data. Please try again.");
+      }
+    }
+  };
   return (
     <div className="UploadMarks p-6 bg-gray-100 rounded shadow-md">
       <h1 className="text-xl font-bold text-purple-700 mb-4">
@@ -183,9 +218,11 @@ function UploadMarks({ CLASS, SECTION }) {
         </div>
 
         <button
-          className="mt-6 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600"
+          className="rounded-xl mt-7 p-3 bg-violet-800 text-white hover:bg-violet-200 
+            hover:text-violet-800 flex justify-center align-middle items-center gap-1"
           onClick={handleSubjectsInput}
         >
+          <MdOutlineUpload />
           Submit
         </button>
       </div>
@@ -206,9 +243,11 @@ function UploadMarks({ CLASS, SECTION }) {
             ))}
           </div>
           <button
-            className="mt-2 bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600"
+            className="rounded-xl p-3 m-3 bg-violet-800 text-white hover:bg-violet-200 
+            hover:text-violet-800 flex justify-center align-middle items-center gap-1"
             onClick={handleUploadMarks}
           >
+            <RiContactsBookUploadFill />
             Upload Marks
           </button>
         </div>
@@ -231,10 +270,10 @@ function UploadMarks({ CLASS, SECTION }) {
                   <th className="border border-gray-300 px-4 py-2">Section</th> */}
                   <th className="border border-gray-300 px-4 py-2">Roll No</th>
                   <th className="border border-gray-300 px-4 py-2">Name</th>
-                  <th className="border border-gray-300 px-4 py-2">
+                  {/* <th className="border border-gray-300 px-4 py-2">
                     Father's Mobile
                   </th>
-                  <th className="border border-gray-300 px-4 py-2">Email</th>
+                  <th className="border border-gray-300 px-4 py-2">Email</th> */}
                   <th className="border border-gray-300 px-4 py-2">
                     Total Marks
                   </th>
@@ -269,12 +308,12 @@ function UploadMarks({ CLASS, SECTION }) {
                     <td className="border border-gray-300 px-4 py-2">
                       {row.name}
                     </td>
-                    <td className="border border-gray-300 px-4 py-2">
+                    {/* <td className="border border-gray-300 px-4 py-2">
                       {row.fathermno}
                     </td>
                     <td className="border border-gray-300 px-4 py-2">
                       {row.email}
-                    </td>
+                    </td> */}
                     <td className="border border-gray-300 px-4 py-2">
                       {totalMarks * subjects.length}
                     </td>
@@ -306,12 +345,26 @@ function UploadMarks({ CLASS, SECTION }) {
               </tbody>
             </table>
           </div>
-          <button
-            className="mt-4 bg-purple-500 text-white px-4 py-2 rounded-md hover:bg-purple-600"
-            onClick={handleSubmit}
-          >
-            Submit
-          </button>
+          <div className="flex  align-middle items-left p-3 gap-3">
+            <button
+              className="rounded-xl p-3 bg-violet-800 text-white hover:bg-violet-200 
+            hover:text-violet-800 flex justify-center align-middle items-center gap-1"
+              onClick={handleSubmit}
+            >
+              <FaCloudUploadAlt />
+              Submit Data
+            </button>
+            {Download && (
+              <button
+                className="rounded-xl p-3 bg-violet-800 text-white hover:bg-violet-200 
+            hover:text-violet-800 flex justify-center align-middle items-center gap-1"
+                onClick={handleDownload}
+              >
+                <FaDownload />
+                Download Excel
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

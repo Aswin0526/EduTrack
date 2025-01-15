@@ -154,6 +154,7 @@ const Tportal = () => {
       });
       const temp_data = await response.json();
       settestData(temp_data);
+      console.log(temp_data);
     };
     if (Curr_test) {
       fetchtestData();

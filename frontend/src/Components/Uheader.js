@@ -46,6 +46,17 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
             border-gray text-sm lg:text-lg rounded-lg rounded-tr-none bg-white right-5 min-w-60 "
               ref={sidemenuRef}
             >
+              <div
+                className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 
+             hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+                onClick={() => {
+                  setsidemenu(false);
+                  window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
+                }}
+              >
+                <AiFillDashboard />
+                DashBoard
+              </div>
               {classSection && classSection !== null && (
                 <div
                   className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
@@ -104,7 +115,7 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
       {/* desktop nav */}
       <div className="w-full h-full flex overflow-hidden">
         <div
-          className="w-[25%] hidden lg:hidden flex-col max-h-full border-2 border-gray-200 m-4 
+          className="w-[25%] hidden lg:flex flex-col max-h-full border-2 border-gray-200 m-4 
         shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl"
         >
           <div

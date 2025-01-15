@@ -7,6 +7,9 @@ const mysql = require("mysql2");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
+const ExcelJS = require("exceljs");
+const path = require("path");
+const fs = require("fs");
 
 env.config();
 
@@ -667,12 +670,70 @@ app.post("/upload-marks", (req, res) => {
   });
 });
 
-
 //get data of student for parents login using route
 app.get("/pdata", authenticateToken, (req, res) => {
   res.json(req.user);
 });
 
+// Endpoint to generate and send the Excel file
+app.get("/export", async (req, res) => {
+  const { Class, Section, test } = req.query;
+  try {
+    // Query the MySQL database
+    const [rows] = await connection
+      .promise()
+      .query(`Select * from exam_${test}_${Class}${Section}`);
+
+    // Create a new workbook and worksheet
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("MySQL Data");
+
+    // Add header row
+    worksheet.columns = Object.keys(rows[0]).map((key) => ({
+      header: key,
+      key: key,
+      width: 20,
+    }));
+
+    // Add rows to the worksheet
+    rows.forEach((row) => {
+      worksheet.addRow(row);
+    });
+
+    // Set response headers for file download
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="exam_${test}_${Class}${Section}.xlsx"`
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+
+    // Send the Excel file as a stream
+    await workbook.xlsx.write(res);
+    //logic for saving
+    // const timestamp = Date.now();
+    // const savePath = path.join(
+    //   __dirname,
+    //   "files",
+    //   "exports",
+    //   `exam_${test}_${Class}${Section}_${timestamp}.xlsx`
+    // );
+    // if (!fs.existsSync(path.dirname(savePath))) {
+    //   fs.mkdirSync(path.dirname(savePath), { recursive: true });
+    // }
+    // await workbook.xlsx.writeFile(savePath);
+    res.end();
+  } catch (error) {
+    console.error("Error exporting to Excel:", error.message);
+    res.status(500).send("Error generating the Excel file");
+  }
+});
+app.get("/download/:filename", (req, res) => {
+  const filePath = path.join(__dirname, "exports", req.params.filename);
+  res.download(filePath);
+});
 app.listen(process.env.PORT, () => {
   console.log(`Server running on http://localhost:${process.env.PORT}`);
 });
