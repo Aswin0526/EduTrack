@@ -6,8 +6,10 @@ import { CiCircleMore } from "react-icons/ci";
 import { FaChalkboardTeacher } from "react-icons/fa";
 import { GrUpgrade } from "react-icons/gr";
 import { FaSignOutAlt } from "react-icons/fa";
+import { AiFillDashboard } from "react-icons/ai";
+import { MdOutlineLockReset } from "react-icons/md";
 
-function Uheader({ isAdmin, classSection, username, children }) {
+function Uheader({ isAdmin, classSection, username, role, children }) {
   const SCHOOL_NAME = "RESERVE BANK STAFF QUARTERS SCHOOL";
   const MOTO = "EDUCATE - ENRICH - EMPOWER";
   const [sidemenu, setsidemenu] = useState(false);
@@ -85,7 +87,15 @@ function Uheader({ isAdmin, classSection, username, children }) {
                 className="flex items-center align-middle gap-2 w-full p-2 pl-4 
                   pr-4 text-sm text-black"
               >
-                SignInAS:<span className="ml-1 font-bold"> {username}</span>
+                SignInAS:
+                <span className="ml-1 font-bold flex justify-center align-middle items-center">
+                  {username}
+                </span>
+                <span className="ml-auto text-xl hover:scale-110 hover:bg-gray-100 rounded-2xl">
+                  <MdOutlineLockReset
+                    onClick={() => (window.location.href = "/PassChange")}
+                  />
+                </span>
               </div>
             </div>
           )}
@@ -97,6 +107,17 @@ function Uheader({ isAdmin, classSection, username, children }) {
           className="w-[25%] hidden lg:hidden flex-col max-h-full border-2 border-gray-200 m-4 
         shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl"
         >
+          <div
+            className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
+             hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+            onClick={() => {
+              setsidemenu(false);
+              window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
+            }}
+          >
+            <AiFillDashboard />
+            DashBoard
+          </div>
           {classSection && classSection !== null && (
             <div
               className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
@@ -139,7 +160,15 @@ function Uheader({ isAdmin, classSection, username, children }) {
             className="flex items-center align-middle gap-2 w-full p-2 pl-4 
                   pr-4 text-sm text-black mt-auto"
           >
-            SignInAS:<span className="ml-1 font-bold"> {username}</span>
+            SignInAS:
+            <span className="ml-1 font-bold flex justify-center align-middle items-center">
+              {username}
+            </span>
+            <span className="ml-auto text-xl hover:scale-110 hover:bg-gray-100 rounded-2xl">
+              <MdOutlineLockReset
+                onClick={() => (window.location.href = "/PassChange")}
+              />
+            </span>
           </div>
         </div>
         <div

@@ -8,6 +8,7 @@ import Tportal from "./Pages/Tportal";
 import JwtProtectedRoute from "./Components/JwtProtectedRoute";
 import TeacherManage from "./Pages/TeacherManage";
 import Pportal from "./Pages/Pportal";
+import PassChange from "./Pages/PassChange";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -20,7 +21,14 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Login handleLogin={handleLogin} />} />
-        <Route path="/*" element={<Error404 />} />
+        <Route
+          path="/*"
+          element={
+            <JwtProtectedRoute>
+              <Error404 />
+            </JwtProtectedRoute>
+          }
+        />
         <Route
           path="/TDASHBOARD"
           element={
@@ -50,6 +58,14 @@ function App() {
           element={
             <JwtProtectedRoute>
               <Pportal />
+            </JwtProtectedRoute>
+          }
+        />
+        <Route
+          path="/PassChange"
+          element={
+            <JwtProtectedRoute>
+              <PassChange />
             </JwtProtectedRoute>
           }
         />
