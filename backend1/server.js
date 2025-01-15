@@ -6,6 +6,7 @@ const app = express();
 const mysql = require("mysql2");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 env.config();
 
@@ -320,6 +321,118 @@ app.post("/teacher/:id", (req, res) => {
     }
   );
 });
+function generateRandomPassword(length = 6) {
+  const charset =
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
+  let password = "";
+  for (let i = 0; i < length; i++) {
+    const randomIndex = crypto.randomInt(0, charset.length);
+    password += charset[randomIndex];
+  }
+  return password;
+}
+//pass change teachers
+app.post("/TpassChange/:id", async (req, res) => {
+  const id = req.params.id;
+
+  if (!id) {
+    return res.status(404).send({ message: "Cannot read ID" });
+  }
+
+  try {
+    // Generate and hash the password
+    const password = generateRandomPassword();
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Update the teacher's password in the database
+    connection.query(
+      `UPDATE teachers SET password = ? WHERE id = ?`,
+      [hashedPassword, id],
+      (err, results) => {
+        if (err) {
+          return res.status(500).send({ message: "Server error" });
+        }
+
+        // Check if the update affected any rows
+        if (results.affectedRows === 0) {
+          return res.status(404).send({ message: "No teacher found" });
+        }
+
+        // Send success response
+        res.json({ password });
+      }
+    );
+  } catch (error) {
+    console.error("Error updating password:", error);
+    res.status(500).send({ message: "Internal server error" });
+  }
+});
+//Own pass change
+app.post("/passChangeOwn", async (req, res) => {
+  const { oldPassword, newPassword, id } = req.body;
+
+  try {
+    // Step 1: Fetch the current hashed password for the given ID
+    const getOldPassword = () => {
+      return new Promise((resolve, reject) => {
+        connection.query(
+          `SELECT password FROM teachers WHERE id = ?`,
+          [id],
+          (err, results) => {
+            if (err) return reject({ status: 500, message: "Server error" });
+            if (results.length === 0)
+              return reject({ status: 404, message: "ID not found" });
+
+            resolve(results[0].password);
+          }
+        );
+      });
+    };
+
+    const oldHashedPassword = await getOldPassword();
+
+    // Step 2: Compare the provided old password with the stored hashed password
+    const isMatch = await bcrypt.compare(oldPassword, oldHashedPassword);
+    if (!isMatch) {
+      return res.status(403).send({ message: "Old password doesn't match." });
+    }
+
+    // Step 3: Hash the new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Step 4: Update the password in the database
+    const updatePassword = () => {
+      return new Promise((resolve, reject) => {
+        connection.query(
+          `UPDATE teachers SET password = ? WHERE id = ?`,
+          [hashedPassword, id],
+          (err, results) => {
+            if (err) return reject({ status: 500, message: "Server error" });
+            if (results.affectedRows === 0)
+              return reject({ status: 404, message: "ID not found" });
+
+            resolve();
+          }
+        );
+      });
+    };
+
+    await updatePassword();
+
+    // Step 5: Send a success response
+    res
+      .status(200)
+      .send({ message: `Password updated successfully: ${newPassword}` });
+  } catch (error) {
+    console.error(error);
+    if (error.status) {
+      res.status(error.status).send({ message: error.message });
+    } else {
+      res.status(500).send({ message: "Internal server error" });
+    }
+  }
+});
+
 //new teacher addition
 app.post("/newteacher", async (req, res) => {
   let hashedPassword;

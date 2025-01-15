@@ -18,8 +18,10 @@ function Cportal() {
       });
 
       const temp_data = await response.json();
-      setClass(parseInt(temp_data.classSection.match(/^\d+/)[0], 10));
-      setSection(temp_data.classSection.match(/[A-Za-z]$/)[0]);
+      if (temp_data.classSection) {
+        setClass(parseInt(temp_data.classSection.match(/^\d+/)[0], 10));
+        setSection(temp_data.classSection.match(/[A-Za-z]$/)[0]);
+      }
       setdata(temp_data);
     };
     fetchData();
@@ -41,19 +43,7 @@ function Cportal() {
           username={data.username}
         >
           <div className="cportal">
-            {data && data.classSection !== null ? (
-              <Main CLASS={Class} SECTION={Section} />
-            ) : (
-              <div className="w-full h-screen flex flex-col justify-center items-center">
-                <img
-                  src={not_allowed}
-                  className="w-[600px] h-[600px] scale-50 lg:scale-100"
-                />
-                <span className="text-lg md:text-xl lg:text-2xl">
-                  Error 404 Page not found:(
-                </span>
-              </div>
-            )}
+            <Main CLASS={Class} SECTION={Section} />
           </div>
         </Layout>
       )}

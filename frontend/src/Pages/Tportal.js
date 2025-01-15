@@ -41,9 +41,14 @@ const Tportal = () => {
       });
 
       const temp_data = await response.json();
-      if (temp_data[0].classesHandled !== null) {
-        setClassdata(temp_data[0].classesHandled.split(","));
-      }
+      try {
+        if (
+          temp_data[0].classesHandled &&
+          temp_data[0].classesHandled !== null
+        ) {
+          setClassdata(temp_data[0].classesHandled.split(","));
+        }
+      } catch (err) {}
     };
     if (data) {
       fetchClassData();
@@ -185,97 +190,109 @@ const Tportal = () => {
   }, [testData]);
   return (
     <>
-      {data && (
-        <Layout
-          isAdmin={data.isAdmin}
-          classSection={data.classSection}
-          username={data.username}
-        >
-          <div className="body flex flex-col w-full align-middle p-5 lg:p-10 md:gap-4 lg:gap-6">
-            <div className="title  flex">
-              {data && (
-                <div className="flex flex-col w-full align-middle mr-auto  gap-2">
-                  <h1 className="text-violet-800 text-2xl lg:text-4xl font-bold">
-                    Hi {data.ct_name},
-                  </h1>
-                  <div className="p-2">
-                    <h5 className="text-md md:text-lg lg:text-xl">
-                      Your ID number: {data.id}
-                    </h5>
-                    <h5 className="text-md md:text-lg lg:text-xl">
-                      Your Username: {data.username}
-                    </h5>
-                    <h5 className="text-md md:text-lg lg:text-xl">
-                      Your Role: {data.role}
-                    </h5>
+      <Layout>
+        <div className="body flex flex-col w-full align-middle p-5 lg:p-10 md:gap-4 lg:gap-6">
+          <div className="title  flex">
+            {data && (
+              <div className="flex flex-col w-full align-middle mr-auto  gap-2">
+                <h1 className="text-violet-800 text-2xl lg:text-4xl font-bold">
+                  Hi {data.ct_name},
+                </h1>
+                <div className="p-2">
+                  <div
+                    className="border-2 border-gray-200 rounded-xl p-3 shadow-[0_3px_10px_rgb(0,0,0,0.2)]
+                   inline-block md:min-w-[280px]"
+                  >
+                    <div className="text-md md:text-lg lg:text-xl flex gap-3">
+                      Your ID number:
+                      <span className="ml-auto font-semibold"> {data.id}</span>
+                    </div>
+                    <div className="text-md md:text-lg lg:text-xl flex gap-3">
+                      Your Username:
+                      <span className="ml-auto font-semibold">
+                        {" "}
+                        {data.username}
+                      </span>
+                    </div>
+                    <div className="text-md md:text-lg lg:text-xl flex gap-3">
+                      Your Role: :
+                      <span className="ml-auto font-semibold">
+                        {" "}
+                        {data.role}
+                      </span>
+                    </div>
                     {data && data.classSection !== null && (
-                      <h5 className="text-md md:text-lg lg:text-xl">
-                        Class Teacher of: {data.classSection}
-                      </h5>
+                      <div className="text-md md:text-lg lg:text-xl flex gap-3">
+                        Class Teacher of:
+                        <span className="ml-auto font-semibold">
+                          {" "}
+                          {data.classSection}
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>
-              )}
-            </div>
-            {data && data.role !== "Principal" && (
-              <div className="dropdown text-2xl">
-                <DropdownComp
-                  visible={visible}
-                  setvisible={setvisible}
-                  value="Class Handled"
-                >
-                  {Dropdowndata}
-                </DropdownComp>
               </div>
             )}
-            {CurrClass && (
-              <div
-                className="flex gap-3 pl-3 pr-3 align-middle items-center
-        text-xl font-semibold"
+          </div>
+          {data && data.role !== "Principal" && (
+            <div className="dropdown text-2xl">
+              <DropdownComp
+                visible={visible}
+                setvisible={setvisible}
+                value="Class Handled"
               >
-                <span>Currently Selected:</span>
-                <span className="text-violet-800">{CurrClass}</span>
-              </div>
-            )}
-            {testButtons && (
-              <div className="flex flex-col lg:flex-row w-full  gap-3 pl-3 pr-3">
-                {testButtons}
-              </div>
-            )}
-
+                {Dropdowndata}
+              </DropdownComp>
+            </div>
+          )}
+          {CurrClass && (
             <div
-              className={`space w-full flex align-middle justify-center 
+              className="flex gap-3 pl-3 pr-3 align-middle items-center
+        text-xl font-semibold"
+            >
+              <span>Currently Selected:</span>
+              <span className="text-violet-800">{CurrClass}</span>
+            </div>
+          )}
+          {testButtons && (
+            <div className="flex flex-col lg:flex-row w-full  gap-3 pl-3 pr-3">
+              {testButtons}
+            </div>
+          )}
+
+          <div
+            className={`space w-full flex align-middle justify-center 
           items-center h-[60vh]  rounded-md m-3 ${
             FrontendTestData ? "border-2 border-gray-300" : "bg-gray-300"
           }`}
-            >
-              {FrontendTestData ? (
-                <table className="max-w-full">
-                  <thead>
-                    <tr className="flex gap-2">
-                      <td>SNO</td>
-                      <td>ROLLNO</td>
-                      <td>STUDENTNAME</td>
-                      <td>FATHERNAME</td>
-                      <td>MOTHERNAME</td>
-                      <td>FATHERMNO</td>
-                      <td>EMAIL</td>
-                      <td>SCIENCE</td>
-                      <td>MATHS</td>
-                      <td>L1</td>
-                      <td>L2</td>
-                      <td>SOCIALSTUDIES</td>
-                    </tr>
-                  </thead>
-                  <tbody>{FrontendTestData}</tbody>
-                </table>
-              ) : (
-                "No test selected :("
-              )}
-            </div>
+          >
+            {FrontendTestData ? (
+              <table className="max-w-full">
+                <thead>
+                  <tr className="flex gap-2">
+                    <td>SNO</td>
+                    <td>ROLLNO</td>
+                    <td>STUDENTNAME</td>
+                    <td>FATHERNAME</td>
+                    <td>MOTHERNAME</td>
+                    <td>FATHERMNO</td>
+                    <td>EMAIL</td>
+                    <td>SCIENCE</td>
+                    <td>MATHS</td>
+                    <td>L1</td>
+                    <td>L2</td>
+                    <td>SOCIALSTUDIES</td>
+                  </tr>
+                </thead>
+                <tbody>{FrontendTestData}</tbody>
+              </table>
+            ) : (
+              "No test selected :("
+            )}
           </div>
-        </Layout>
-      )}
+        </div>
+      </Layout>
     </>
   );
 };
