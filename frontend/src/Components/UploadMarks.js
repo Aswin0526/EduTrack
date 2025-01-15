@@ -101,7 +101,7 @@ function UploadMarks({ CLASS, SECTION }) {
     };
 
     preparedData = {
-        ...preparedData,
+      ...preparedData,
       students: tableData.map((row) => ({
         rollno: row.rollno,
         name: row.name,
@@ -131,9 +131,6 @@ function UploadMarks({ CLASS, SECTION }) {
       <h1 className="text-xl font-bold text-purple-700 mb-4">
         Class: {CLASS} | Section: {SECTION}
       </h1>
-
-      {/* Display Email */}
-      <p className="mb-4 text-lg">Email: {email}</p>
 
       <div className="flex items-center gap-4 mb-4">
         <div className="flex-1">
