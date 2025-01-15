@@ -1,5 +1,6 @@
 import Uheader from "../Components/Uheader";
 import Main from "../Components/Main";
+import UploadMarks from "../Components/UploadMarks";
 import Ufooter from "../Components/Ufooter";
 import React, { useEffect, useState } from "react";
 import not_allowed from "../assets/ERROR_404.png";
@@ -42,7 +43,8 @@ function Cportal() {
         >
           <div className="cportal">
             {data && data.classSection !== null ? (
-              <Main CLASS={Class} SECTION={Section} />
+              // <Main CLASS={Class} SECTION={Section} />
+              <UploadMarks CLASS={Class} SECTION={Section} />
             ) : (
               <div className="w-full h-screen flex flex-col justify-center items-center">
                 <img

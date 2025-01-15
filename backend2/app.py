@@ -15,12 +15,14 @@ app = Flask(__name__)
 # Enable CORS and restrict to localhost:5000
 CORS(app, origins=["http://localhost:3000"])
 
+# print(os.getenv('DB_HOST'),os.getenv('DB_USER'),os.getenv('DB_PASSWORD'),os.getenv('DB_NAME'),os.getenv('DB_PORT'))
+
 # Configure MySQL connection using environment variables
 app.config['MYSQL_HOST'] = os.getenv('DB_HOST')
 app.config['MYSQL_USER'] = os.getenv('DB_USER')
 app.config['MYSQL_PASSWORD'] = os.getenv('DB_PASSWORD')
 app.config['MYSQL_DB'] = os.getenv('DB_NAME')
-app.config['MYSQL_PORT'] = int(os.getenv('DB_PORT', 3306))
+app.config['MYSQL_PORT'] = int(os.getenv('DB_PORT'))
 
 mysql = MySQL(app)
 
@@ -98,54 +100,68 @@ except Exception as e:
 #         logger.error(f"Server Error: {e}")
 #         return jsonify({"message": "Server Error"}), 500
 
-@app.route('/exams', methods=['GET'])
+@app.route('/exams', methods=['POST'])
 def exams():
     try:
-        # Query to get all exam names from the 'completed_exam' table
+        # Parse the JSON request
+        data = request.json
+        print(f"Request data: {data}")
+
+        # Extract class and section
+        student_class = data.get('student_class')
+        student_section = data.get('student_section')
+
+        # Validate inputs
+        if not student_class or not student_section:
+            return jsonify({"message": "Class and Section are required"}), 400
+
+        # Combine class and section
+        class_section = (f"{student_class}{student_section}").lower()
+
+        # Query to get all table names
         cursor = mysql.connection.cursor()
-        query = "SELECT exam FROM completed_exam"
-        cursor.execute(query)
-        exams = cursor.fetchall()
+        cursor.execute("SHOW TABLES")
+        tables = cursor.fetchall()
         cursor.close()
+        print(tables)
 
-        # Extract exam names from the query result
-        exam_names = [exam[0] for exam in exams]
+        matched_exams = []
 
-        if not exam_names:
-            return jsonify({"message": "No exams found"}), 404
+        for (table,) in tables:
+            table = table.lower()
+            if(table.startswith('exam_') and table.endswith(class_section)):
+                exam , exam_name , cs = table.split('_')
+                matched_exams.append(exam_name)
 
-        logger.info("Exams fetched successfully.")
-        return jsonify(exam_names), 200
+        if not matched_exams:
+            print("No matching tables found")
+            return jsonify({"message": "No matching tables found"}), 404
+
+        return jsonify(matched_exams), 200
 
     except Exception as e:
-        logger.error(f"Server Error: {e}")
+        # Log the error for debugging purposes
+        print(f"Server Error: {e}")
         return jsonify({"message": "Server Error"}), 500
+
 
 @app.route('/view-results', methods=['POST'])
 def view_results():
     data = request.json
+    print(data)
+    class_section_roll = data['username'].split('_')  # Splits '12A_1' into ['12A', '1']
+    student_class = class_section_roll[0][:-1]  # Extract class (excluding the last character)
+    section = data.get('section')        # Extract section (last character of class_section_roll[0])
+    rollno = class_section_roll[1] 
     exam = data.get('exam')
-    student_class = data.get('student_class')
-    section = data.get('section')
 
-    if not exam or not student_class or not section:
-        return jsonify({"message": "Exam, class, and section are required"}), 400
+    if not exam or not student_class or not section or not rollno:
+        return jsonify({"message": "Exam, class, section, and roll_no are required"}), 400
 
     try:
-        # Generate table name dynamically
+        # Generate dynamic table name
         table_name = f"EXAM_{exam}_{student_class}{section}"
-        print(table_name)
-
-        # Query to fetch student results from the dynamically generated table
-        cursor = mysql.connection.cursor()
-        query = f"SELECT * FROM {table_name} where rollno = {data.get('roll_no')}"
-        cursor.execute(query)
-        results = cursor.fetchall()
-        cursor.close()
-
-        # If no results found
-        if not results:
-            return jsonify({"message": f"No results found for {table_name}"}), 404
+        print(f"Table Name: {table_name}, Roll No: {rollno}")
 
         # Get column names from the table schema
         cursor = mysql.connection.cursor()
@@ -153,16 +169,57 @@ def view_results():
         columns = [column[0] for column in cursor.fetchall()]
         cursor.close()
 
-        # Map the results with column names
-        results_data = [dict(zip(columns, row)) for row in results]
+        print(columns)
+
+        # Fetch student details by roll number
+        cursor = mysql.connection.cursor()
+        query = f"SELECT * FROM {table_name} WHERE rollno = %s"
+        cursor.execute(query, (rollno,))
+        result1 = cursor.fetchone()
+        cursor.close()
+
+        print(result1)
+
+        # Calculate rank and total marks
+        cursor = mysql.connection.cursor()
+        query = f"""
+        SELECT rollno, total_marks, total_rank
+        FROM (
+            SELECT rollno, SUM(obtainedMarks) AS total_marks,
+                   RANK() OVER (ORDER BY SUM(obtainedMarks) DESC) AS total_rank
+            FROM {table_name}
+            GROUP BY rollno
+        ) AS ranked_results
+        WHERE rollno = %s;
+        """
+        cursor.execute(query, (rollno,))
+        result2 = cursor.fetchone()
+        cursor.close()
+
+        print(result2)
+
+        # If no results found
+        if not result1:
+            return jsonify({"message": f"No results found for rollno {rollno} in {table_name}"}), 404
+
+        # Map the result1 data with column names
+        results_data = dict(zip(columns, result1))
+        print(results_data)
+
+        # Add rank and total marks
+        if result2:
+            results_data["Rank"] = result2[2]
+
 
         logger.info(f"Results fetched successfully for table: {table_name}")
         print(results_data)
+
         return jsonify({"message": "Results fetched successfully", "results": results_data}), 200
 
     except Exception as e:
         logger.error(f"Error fetching results: {e}")
         return jsonify({"message": "Server Error"}), 500
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=int(os.getenv('PORT', 4060)))

@@ -92,9 +92,9 @@ function Uheader({ isAdmin, classSection, username, children }) {
         </div>
       </div>
       {/* desktop nav */}
-      <div className="w-full h-full flex  overflow-hidden">
+      <div className="w-full h-full flex overflow-hidden">
         <div
-          className="w-[25%] hidden  lg:flex flex-col max-h-full border-2 border-gray-200 m-4 
+          className="w-[25%] hidden lg:hidden flex-col max-h-full border-2 border-gray-200 m-4 
         shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl"
         >
           {classSection && classSection !== null && (
@@ -143,7 +143,7 @@ function Uheader({ isAdmin, classSection, username, children }) {
           </div>
         </div>
         <div
-          className="w-full lg:w-[75%]  border-2 border-gray-200
+          className="w-full lg:w-[100%]  border-2 border-gray-200
         rounded-xl h-[95%] m-4 shadow-[0_3px_10px_rgb(0,0,0,0.2)] overflow-y-auto overflow-x-hidden"
         >
           {children}

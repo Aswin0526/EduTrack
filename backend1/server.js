@@ -392,11 +392,34 @@ app.post("/updateTeacher", (req, res) => {
 app.post("/Plogin", (req, res) => {
   const { username, password } = req.body;
 
+  // Extract classname, section, and rollno from username
+  const usernameRegex = /^([a-zA-Z0-9]+)([a-zA-Z])_([0-9]+)$/;
+  const match = username.match(usernameRegex);
+
+  if (!match) {
+    return res.status(400).send({ message: "Invalid username format." });
+  }
+
+  const classname = match[1];
+  const section = match[2];
+  const rollno = match[3];
+  const tableName = `${classname}${section}_students`;
+
+  // Query the dynamically constructed table
+  const query = `
+    SELECT username, password, name, fathername, mothername, rollno, email 
+    FROM ?? 
+    WHERE username = ? AND rollno = ?
+  `;
+
   connection.query(
-    "SELECT username, password, student_name,roll_no,class,section FROM parentslogin WHERE username = ?",
-    [username],
+    query,
+    [tableName, username, rollno],
     async (err, results) => {
-      if (err) return res.status(500).send({ message: "Server Error" });
+      if (err) {
+        console.error("Error querying the database:", err);
+        return res.status(500).send({ message: "Server Error" });
+      }
 
       if (results.length === 0) {
         return res.status(401).send({ message: "Invalid credentials." });
@@ -404,7 +427,6 @@ app.post("/Plogin", (req, res) => {
 
       const user = results[0];
 
-      // Check if the password column is present and not undefined
       if (!user.password) {
         return res
           .status(500)
@@ -412,24 +434,27 @@ app.post("/Plogin", (req, res) => {
       }
 
       try {
-        // Compare plaintext and hashed password
+        // Validate password
         const isValidPassword = await bcrypt.compare(password, user.password);
 
         if (!isValidPassword) {
           return res.status(401).send({ message: "Invalid credentials." });
         }
 
-        // Generate JWT Token
+        // Generate JWT token with additional info
         const token = jwt.sign(
           {
             username: user.username,
-            student_name: user.student_name,
-            roll_no: user.roll_no,
-            student_class: user.class,
-            section: user.section,
+            name: user.name,
+            fathername: user.fathername,
+            mothername: user.mothername,
+            rollno: user.rollno,
+            email: user.email,
+            classname: classname,
+            section: section,
           },
           process.env.SECRET_KEY,
-          { expiresIn: "1h" } // Token expires in 1 hour
+          { expiresIn: "1h" }
         );
 
         res.json({ token: token });
@@ -440,6 +465,96 @@ app.post("/Plogin", (req, res) => {
     }
   );
 });
+
+// Endpoint to retrieve student data
+app.post("/get-students", (req, res) => {
+  const { className, section } = req.body;
+  console.log(className, section);
+  const tableName = `${className}${section}_students`;
+
+  const query = `SELECT rollno, name, fathermno, email FROM ${tableName}`;
+
+  connection.query(query, (err, results) => {
+    if (err) {
+      console.error("Error retrieving student data:", err);
+      res.status(500).send("Error retrieving student data");
+    } else {
+      res.json(results);
+    }
+  });
+});
+
+app.post("/upload-marks", (req, res) => {
+  const preparedData = req.body.preparedData;
+
+  const CLASS = preparedData.CLASS;
+  const SECTION = preparedData.section;
+  const EXAM = preparedData.exam;
+  const SUBJECTS = preparedData.subjects;
+  const STUDENTS = preparedData.students;
+
+  // Construct the table name dynamically
+  const tableName = `exam_${EXAM}_${CLASS}${SECTION}`;
+
+  // Generate the columns for each subject dynamically based on the subject names
+  const subjectColumns = SUBJECTS.map((subject) => `\`${subject}\` INT`).join(
+    ", "
+  );
+
+  // Create the table query
+  const createTableQuery = `
+    CREATE TABLE IF NOT EXISTS \`${tableName}\` (
+      rollno INT PRIMARY KEY,
+      name VARCHAR(255),
+      fathermno VARCHAR(10),
+      email VARCHAR(255),
+      totalMarks FLOAT,
+      obtainedMarks FLOAT,
+      ${subjectColumns}
+    );
+  `;
+
+  // Execute the table creation query
+  connection.query(createTableQuery, (err, result) => {
+    if (err) {
+      console.error("Error creating table:", err);
+      return res.status(500).send({ message: "Error creating table." });
+    }
+
+    console.log(`Table ${tableName} created successfully.`);
+
+    // Prepare the data for insertion
+    const insertDataQuery = `
+      INSERT INTO \`${tableName}\` (rollno, name, fathermno, email, totalMarks, obtainedMarks, ${SUBJECTS.join(
+      ", "
+    )})
+      VALUES ?
+    `;
+
+    const studentData = STUDENTS.map((student) => [
+      student.rollno,
+      student.name,
+      student.fathermno,
+      student.email,
+      student.totalMarks,
+      student.obtainedMarks,
+      ...student.individualMarks,
+    ]);
+
+    // Execute the insertion query
+    connection.query(insertDataQuery, [studentData], (err, result) => {
+      if (err) {
+        console.error("Error inserting data:", err);
+        return res.status(500).send({ message: "Error inserting data." });
+      }
+
+      console.log("Data inserted successfully!");
+      res.status(200).send({ message: "Marks uploaded successfully!" });
+    });
+  });
+});
+
+
 //get data of student for parents login using route
 app.get("/pdata", authenticateToken, (req, res) => {
   res.json(req.user);

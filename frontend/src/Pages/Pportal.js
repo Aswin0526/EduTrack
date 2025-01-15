@@ -1,18 +1,10 @@
 import React, { useState, useEffect } from "react";
-// import { useLocation } from "react-router-dom";
 import Uheader from "../Components/Uheader";
 import Ufooter from "../Components/Ufooter";
 import axios from "axios";
 import Layout from "../Components/Layout";
 
 function Pportal() {
-  // const location = useLocation();
-  let student_name;
-  let username;
-  let roll_no;
-  let student_class;
-  let section;
-
   const [overExams, setOverExams] = useState([]);
   const [showPopup, setShowPopup] = useState(false);
   const [selectedExam, setSelectedExam] = useState("");
@@ -32,29 +24,43 @@ function Pportal() {
     };
     fetchData();
   }, []);
-  console.log(data);
 
   useEffect(() => {
     const fetchExams = async () => {
       try {
-        const response = await axios.get("http://localhost:4060/exams");
+        // Ensure data.student_name and data.section exist
+        if (!data?.classname || !data?.section) {
+          console.error("Missing student_name or section");
+          return;
+        }
+
+        const class_section = {
+          student_class: data.classname,
+          student_section: data.section,
+        };
+        console.log(class_section);
+
+        const response = await axios.post(
+          "http://localhost:4060/exams",
+          class_section
+        );
+
         setOverExams(response.data);
+        console.log(response.data);
       } catch (error) {
         console.error("Error fetching the exams:", error);
       }
     };
+
     fetchExams();
-  }, []);
+  }, [data]);
 
   const handleViewResults = async (exam) => {
     setSelectedExam(exam);
     setShowPopup(true);
 
     const requestData = {
-      student_name: data.student_name,
       username: data.username,
-      roll_no: data.roll_no,
-      student_class: data.student_class,
       section: data.section,
       exam: exam,
     };
@@ -65,10 +71,13 @@ function Pportal() {
         requestData
       );
       setResultData(response.data.results);
+      console.log(resultData);
     } catch (error) {
       console.error("Error fetching results:", error);
     }
   };
+
+  console.log("resultdata", resultData);
 
   const closePopup = () => {
     setShowPopup(false);
@@ -103,19 +112,27 @@ function Pportal() {
                     </p>
                     <p>
                       <strong className="text-gray-700">Student Name:</strong>{" "}
-                      {data.student_name}
+                      {data.name}
                     </p>
                     <p>
                       <strong className="text-gray-700">Roll Number:</strong>{" "}
-                      {data.roll_no}
+                      {data.rollno}
                     </p>
                     <p>
                       <strong className="text-gray-700">Class:</strong>{" "}
-                      {data.student_class}
+                      {data.classname}
                     </p>
                     <p>
                       <strong className="text-gray-700">Section:</strong>{" "}
                       {data.section}
+                    </p>
+                    <p>
+                      <strong className="text-gray-700">Father Name:</strong>{" "}
+                      {data.fathername}
+                    </p>
+                    <p>
+                      <strong className="text-gray-700">Mother Name:</strong>{" "}
+                      {data.mothername}
                     </p>
                   </div>
                 </div>
@@ -172,7 +189,9 @@ function Pportal() {
 
                   {/* Results Section */}
                   <div className="p-6">
-                    {resultData.length > 0 ? (
+                    {resultData &&
+                    typeof resultData === "object" &&
+                    Object.keys(resultData).length > 0 ? (
                       <table className="min-w-full table-auto">
                         <thead>
                           <tr className="bg-gray-200">
@@ -181,111 +200,16 @@ function Pportal() {
                           </tr>
                         </thead>
                         <tbody>
-                          {resultData.map((result, index) => (
-                            <>
+                          {Object.entries(resultData).map(
+                            ([key, value], index) => (
                               <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Roll No:
+                                <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
+                                  {key.replace(/([A-Z])/g, " $1")}:
                                 </td>
-                                <td className="px-4 py-2">{result.ROLLNO}</td>
+                                <td className="px-4 py-2">{value}</td>
                               </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Name:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {result.STUDENTNAME}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Father's Name:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {result.FATHERNAME}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Mother's Name:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {result.MOTHERNAME}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Email:
-                                </td>
-                                <td className="px-4 py-2">{result.EMAIL}</td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Science:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {renderMark(result.SCIENCE, result.PASSMARK)}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Maths:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {renderMark(result.MATHS, result.PASSMARK)}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  L1:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {renderMark(result.L1, result.PASSMARK)}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  L2:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {renderMark(result.L2, result.PASSMARK)}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Social Studies:
-                                </td>
-                                <td className="px-4 py-2">
-                                  {renderMark(
-                                    result.SOCIALSTUDIES,
-                                    result.PASSMARK
-                                  )}
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Attendance (%):
-                                </td>
-                                <td className="px-4 py-2">
-                                  {result.ATTENDANCE}%
-                                </td>
-                              </tr>
-                              <tr key={index}>
-                                <td className="px-4 py-2 font-semibold text-gray-700">
-                                  Obtained Mark:
-                                </td>
-                                <td className="px-4 py-2">
-                                  <div className="overflow-x-auto max-w-full">
-                                    {renderMark(
-                                      result.OBTAINEDMARK,
-                                      5 * result.PASSMARK
-                                    )}
-                                    /{result.TOTALMARK}
-                                  </div>
-                                </td>
-                              </tr>
-                            </>
-                          ))}
+                            )
+                          )}
                         </tbody>
                       </table>
                     ) : (
