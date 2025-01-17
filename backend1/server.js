@@ -250,7 +250,7 @@ app.post("/teacher_classes", (req, res) => {
 //class test tables
 app.post("/tablesName", (req, res) => {
   const { Classdetail } = req.body;
-  const searchPattern = `%${Classdetail}%`;
+  const searchPattern = `Exam%${Classdetail}%`;
   connection.query(
     "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
     [searchPattern],
