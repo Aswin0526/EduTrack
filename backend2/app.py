@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 from flask_mysqldb import MySQL
 from flask_cors import CORS
 import bcrypt
@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 from dotenv import load_dotenv
 import os
 import logging
+import matplotlib.pyplot as plt
+import io
 
 load_dotenv()
 
@@ -218,6 +220,61 @@ def view_results():
     except Exception as e:
         logger.error(f"Error fetching results: {e}")
         return jsonify({"message": "Server Error"}), 500
+
+
+@app.route('/getStudentPerformance', methods=['POST'])
+def get_student_performance():
+    try:
+        # Get data from the request
+        data = request.get_json()
+        rollno = data.get('rollno')
+        curr_test = data.get('Curr_test')  # Table name
+
+        # Validate inputs
+        if not rollno or not curr_test:
+            return jsonify({"error": "Roll number and Current Test are required"}), 400
+
+        # Query the database
+        cur = mysql.connection.cursor()
+        query = f"SELECT * FROM `{curr_test}` WHERE rollno = %s"
+        cur.execute(query, (rollno,))
+        row = cur.fetchone()
+
+        # Close the cursor
+        cur.close()
+
+        if not row:
+            return jsonify({"error": "No data found for the given Roll Number"}), 404
+
+        # Fetch subject data dynamically (starting from the 7th column)
+        cur = mysql.connection.cursor()
+        cur.execute(f"DESCRIBE `{curr_test}`")
+        columns = cur.fetchall()
+        subject_names = [col[0] for col in columns[6:]]
+        scores = list(row[6:])  # Marks starting from the 7th column
+        print(subject_names,scores)
+
+        # Generate bar graph
+        plt.bar(subject_names, scores)
+        plt.xlabel('Subjects')
+        plt.ylabel('Marks')
+        plt.title(f'Performance of Roll No: {rollno} in {curr_test}')
+        plt.tight_layout()
+
+        # Save the graph to an in-memory buffer
+        buffer = io.BytesIO()
+        plt.savefig(buffer, format='png')
+        buffer.seek(0)
+        plt.close()
+
+        # Return the graph as a response
+        return Response(buffer, mimetype='image/png')
+
+    except Exception as e:
+        logger.error(f"Error occurred: {e}")
+        return jsonify({"error": "An unexpected error occurred", "details": str(e)}), 500
+
+
 
 
 if __name__ == '__main__':
