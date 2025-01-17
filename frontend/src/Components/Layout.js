@@ -8,7 +8,12 @@ const Layout = ({ children }) => {
   const Allowed_path = {
     Admin: ["/teachermanage", "/PassChange"],
     Teacher: ["/TDASHBOARD", "/PassChange"],
-    ClassTeacher: ["/marksUpload", "/TDASHBOARD", "/PassChange"],
+    ClassTeacher: [
+      "/marksUpload",
+      "/TDASHBOARD",
+      "/PassChange",
+      "/UpdateMarks",
+    ],
     Principal: ["/teachermanage", "/TDASHBOARD", "/PassChange"],
     Parents: ["/PDASHBOARD", "/PassChange"],
   };
@@ -19,7 +24,6 @@ const Layout = ({ children }) => {
       const response = await fetch("http://localhost:5000/tdata", {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       const temp_data = await response.json();
       setdata(temp_data);
     };

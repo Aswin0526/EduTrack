@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 import os
 import logging
 
-# Load environment variables from .env file
 load_dotenv()
 
 app = Flask(__name__)
@@ -20,9 +19,9 @@ CORS(app, origins=["http://localhost:3000"])
 # Configure MySQL connection using environment variables
 app.config['MYSQL_HOST'] = os.getenv('DB_HOST')
 app.config['MYSQL_USER'] = os.getenv('DB_USER')
-app.config['MYSQL_PASSWORD'] = os.getenv('DB_PASSWORD')
+app.config['MYSQL_PASSWORD'] = "aswindb"
 app.config['MYSQL_DB'] = os.getenv('DB_NAME')
-app.config['MYSQL_PORT'] = int(os.getenv('DB_PORT'))
+app.config['MYSQL_PORT'] = 3307
 
 mysql = MySQL(app)
 

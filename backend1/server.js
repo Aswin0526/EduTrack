@@ -670,6 +670,38 @@ app.post("/upload-marks", (req, res) => {
   });
 });
 
+app.post("/update-studentdata", (req, res) => {
+  try {
+    const { CLASS, SECTION } = req.body;
+
+    // Validate input
+    if (!CLASS || !SECTION) {
+      return res
+        .status(400)
+        .send({ message: "CLASS and SECTION are required" });
+    }
+
+    // Use backticks for table name
+    const TABLE_NAME = `${CLASS}${SECTION}_students`;
+    const QUERY = `SELECT email,fathermno,fathername,mothermno,mothername,name,rollno FROM ${TABLE_NAME}`; // Use backticks here
+
+    connection.query(QUERY, (err, result) => {
+      if (err) {
+        console.error("Error fetching students data:", err);
+        return res.status(500).send({ message: "Error fetching data" });
+      }
+
+      // Send result as JSON
+      return res.status(200).send(result);
+    });
+
+    console.log("Query executed for table:", TABLE_NAME);
+  } catch (error) {
+    console.error("Server error:", error);
+    res.status(500).send({ message: "Server failed to process the request" });
+  }
+});
+
 //get data of student for parents login using route
 app.get("/pdata", authenticateToken, (req, res) => {
   res.json(req.user);
@@ -734,6 +766,7 @@ app.get("/download/:filename", (req, res) => {
   const filePath = path.join(__dirname, "exports", req.params.filename);
   res.download(filePath);
 });
+
 app.listen(process.env.PORT, () => {
   console.log(`Server running on http://localhost:${process.env.PORT}`);
 });

@@ -161,7 +161,6 @@ const Tportal = () => {
     } else settestData();
   }, [Curr_test]);
   useEffect(() => {
-    //sample for retrieving and displaying table data
     if (Array.isArray(testData)) {
       const handleTestData = () => {
         const frontendTest = testData.map((item, index) => {
