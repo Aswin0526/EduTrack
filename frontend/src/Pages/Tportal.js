@@ -154,7 +154,7 @@ const Tportal = () => {
       });
       const temp_data = await response.json();
       settestData(temp_data);
-      console.log(temp_data);
+      console.log(Object.entries(temp_data[0]));
     };
     if (Curr_test) {
       fetchtestData();
@@ -166,18 +166,9 @@ const Tportal = () => {
         const frontendTest = testData.map((item, index) => {
           return (
             <tr className="flex gap-8">
-              <td>{item.SNO}</td>
-              <td>{item.ROLLNO}</td>
-              <td>{item.STUDENTNAME}</td>
-              <td>{item.FATHERNAME}</td>
-              <td>{item.MOTHERNAME}</td>
-              <td>{item.FATHERMNO}</td>
-              <td>{item.EMAIL}</td>
-              <td>{item.SCIENCE}</td>
-              <td>{item.MATHS}</td>
-              <td>{item.L1}</td>
-              <td>{item.L2}</td>
-              <td>{item.SOCIALSTUDIES}</td>
+              {Object.entries(item).map(([key, item], index) => {
+                return <td id={key}>{item}</td>;
+              })}
             </tr>
           );
         });
@@ -271,18 +262,13 @@ const Tportal = () => {
               <table className="max-w-full">
                 <thead>
                   <tr className="flex gap-2">
-                    <td>SNO</td>
-                    <td>ROLLNO</td>
-                    <td>STUDENTNAME</td>
-                    <td>FATHERNAME</td>
-                    <td>MOTHERNAME</td>
-                    <td>FATHERMNO</td>
-                    <td>EMAIL</td>
-                    <td>SCIENCE</td>
-                    <td>MATHS</td>
-                    <td>L1</td>
-                    <td>L2</td>
-                    <td>SOCIALSTUDIES</td>
+                    {testData && testData[0] && (
+                      <>
+                        {Object.keys(testData[0]).map((key, index) => (
+                          <td id={index}>{key}</td>
+                        ))}
+                      </>
+                    )}
                   </tr>
                 </thead>
                 <tbody>{FrontendTestData}</tbody>

@@ -9,10 +9,15 @@ const Layout = ({ children }) => {
     Admin: ["/teachermanage", "/PassChange"],
     Teacher: ["/TDASHBOARD", "/PassChange"],
     ClassTeacher: [
+      
       "/marksUpload",
+     
       "/TDASHBOARD",
+     
       "/PassChange",
       "/UpdateMarks",
+    ,
+      "/studentmanage",
     ],
     Principal: ["/teachermanage", "/TDASHBOARD", "/PassChange"],
     Parents: ["/PDASHBOARD", "/PassChange"],

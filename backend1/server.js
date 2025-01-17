@@ -250,7 +250,7 @@ app.post("/teacher_classes", (req, res) => {
 //class test tables
 app.post("/tablesName", (req, res) => {
   const { Classdetail } = req.body;
-  const searchPattern = `%${Classdetail}%`;
+  const searchPattern = `Exam%${Classdetail}%`;
   connection.query(
     "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
     [searchPattern],
@@ -765,6 +765,196 @@ app.get("/export", async (req, res) => {
 app.get("/download/:filename", (req, res) => {
   const filePath = path.join(__dirname, "exports", req.params.filename);
   res.download(filePath);
+});
+app.post("/studentsData", (req, res) => {
+  const { classSection } = req.body;
+
+  if (!classSection) {
+    return res.status(400).send({ message: "Class section is required." });
+  }
+
+  try {
+    connection.query(
+      `SELECT rollno, name, email, fathername, mothername, fathermno, mothermno FROM ??`,
+      [`${classSection}_students`],
+      (err, results) => {
+        if (err) {
+          if (err.code === "ER_NO_SUCH_TABLE") {
+            // Create the table if it doesn't exist
+            connection.query(
+              `CREATE TABLE ?? (
+                rollno INT PRIMARY KEY,
+                name VARCHAR(255) not null CHECK (name != ''),
+                email VARCHAR(255),
+                fathername CHAR(10),
+                mothername CHAR(10),
+                fathermno VARCHAR(15),
+                mothermno VARCHAR(15),
+                username VARCHAR(10) not null unique,
+                password VARCHAR(255),
+                CHECK (fathermno REGEXP '^[0-9]{10}$'),
+                CHECK (mothermno REGEXP '^[0-9]{10}$')
+              )`,
+              [`${classSection}_students`],
+              (err2) => {
+                if (err2) {
+                  console.error("Error creating table:", err2);
+                  return res
+                    .status(500)
+                    .send({ message: "Error creating the table." });
+                }
+
+                console.log("Table created successfully.");
+                return res.send({
+                  message: "Table created successfully.",
+                  columns: [],
+                  data: [],
+                });
+              }
+            );
+          } else {
+            console.error("Database error:", err);
+            return res.status(500).send({ message: "Internal server error." });
+          }
+          return;
+        }
+
+        // Handle case where table exists but no rows
+        if (results.length === 0) {
+          connection.query(
+            `SHOW COLUMNS FROM ??`,
+            [`${classSection}_students`],
+            (columnErr, columns) => {
+              if (columnErr) {
+                console.error("Error fetching column names:", columnErr);
+                return res
+                  .status(500)
+                  .send({ message: "Internal server error." });
+              }
+
+              const columnNames = columns.map((col) => col.Field);
+              return res.send({ columns: columnNames, data: [] });
+            }
+          );
+        } else {
+          // Return data and column names
+          const columnNames = Object.keys(results[0]);
+          res.send({ columns: columnNames, data: results });
+        }
+      }
+    );
+  } catch (err) {
+    console.error("Server error:", err);
+    res.status(500).send({ message: "Internal server error." });
+  }
+});
+
+app.post("/updateStudentsData", (req, res) => {
+  const { classSection, data } = req.body; // Receive the data
+
+  if (data) {
+    // Start by deleting all existing rows in the table
+    connection.query(
+      `DELETE FROM ??`,
+      [`${classSection}_students`],
+      (err, deleteResults) => {
+        if (err) {
+          console.error("Error deleting rows:", err);
+          return res.status(500).send({ message: "Failed to clear table." });
+        }
+
+        console.log("Deleted rows:", deleteResults.affectedRows);
+
+        // Insert new rows sequentially after clearing the table
+        const insertPromises = data.map((item) => {
+          return new Promise(async (resolve, reject) => {
+            const values = [
+              item.rollno,
+              item.name,
+              item.email,
+              item.fathername,
+              item.mothername,
+              item.fathermno,
+              item.mothermno,
+              `${classSection}_${item.rollno}`, // Username
+            ];
+            const hashedPassword = await bcrypt.hash("password123", 10); // Default password
+            connection.query(
+              `INSERT INTO ?? (rollno, name, email, fathername, mothername, fathermno, mothermno, username, password) 
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              [`${classSection}_students`, ...values, hashedPassword],
+              (err1, insertResults) => {
+                if (err1) {
+                  console.error("Error inserting row:", err1);
+                  return reject(err1);
+                }
+                console.log("Row inserted successfully:", insertResults);
+                resolve(insertResults);
+              }
+            );
+          });
+        });
+
+        // Wait for all insertions to complete
+        Promise.all(insertPromises)
+          .then(() => {
+            res
+              .status(200)
+              .send({ message: "Students data updated successfully." });
+          })
+          .catch((error) => {
+            console.error("Error during insertion:", error);
+            res.status(500).send({ message: "Failed to insert student data." });
+          });
+      }
+    );
+  } else {
+    res.status(400).send({ message: "Invalid data format." });
+  }
+});
+app.post("/resetStudentPassword/", async (req, res) => {
+  const { rollno, classSection } = req.body;
+
+  if (!rollno || !classSection) {
+    return res
+      .status(400)
+      .send({ message: "Roll number or class section is not valid" });
+  }
+
+  try {
+    const password = generateRandomPassword();
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Use template literals for table name
+    const tableName = `${classSection}_students`;
+
+    connection.query(
+      `UPDATE ${connection.escapeId(
+        tableName
+      )} SET password = ? WHERE rollno = ?`,
+      [hashedPassword, rollno],
+      (err, results) => {
+        if (err) {
+          console.error("Error updating password:", err);
+          return res.status(500).send({ message: "Internal server error." });
+        }
+
+        if (results.affectedRows === 1) {
+          res.send({
+            message: "Password reset successfully.",
+            newPassword: password,
+          });
+        } else {
+          res.status(404).send({
+            message: "Roll number not found in the specified class section.",
+          });
+        }
+      }
+    );
+  } catch (err) {
+    console.error("Error hashing password:", err);
+    res.status(500).send({ message: "Internal server error." });
+  }
 });
 
 app.listen(process.env.PORT, () => {
