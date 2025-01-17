@@ -8,7 +8,12 @@ const Layout = ({ children }) => {
   const Allowed_path = {
     Admin: ["/teachermanage", "/PassChange"],
     Teacher: ["/TDASHBOARD", "/PassChange"],
-    ClassTeacher: ["/marksUpload", "/TDASHBOARD", "/PassChange"],
+    ClassTeacher: [
+      "/marksUpload",
+      "/TDASHBOARD",
+      "/PassChange",
+      "/studentmanage",
+    ],
     Principal: ["/teachermanage", "/TDASHBOARD", "/PassChange"],
     Parents: ["/PDASHBOARD", "/PassChange"],
   };

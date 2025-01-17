@@ -9,6 +9,7 @@ import JwtProtectedRoute from "./Components/JwtProtectedRoute";
 import TeacherManage from "./Pages/TeacherManage";
 import Pportal from "./Pages/Pportal";
 import PassChange from "./Pages/PassChange";
+import StudentManage from "./Pages/StudentManage";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -66,6 +67,14 @@ function App() {
           element={
             <JwtProtectedRoute>
               <PassChange />
+            </JwtProtectedRoute>
+          }
+        />
+        <Route
+          path="/studentmanage"
+          element={
+            <JwtProtectedRoute>
+              <StudentManage />
             </JwtProtectedRoute>
           }
         />
