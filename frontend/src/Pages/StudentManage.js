@@ -2,10 +2,12 @@ import React, { useState, useEffect } from "react";
 import Layout from "../Components/Layout";
 import axios from "axios";
 import "./StudentManage.css";
+import { FaTrash } from "react-icons/fa";
 
 const StudentManage = () => {
   const [data, setdata] = useState();
   const [StudentsData, setStudentsData] = useState();
+  const [CurrRow, setCurrRow] = useState();
   useEffect(() => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
@@ -56,9 +58,68 @@ const StudentManage = () => {
 
     console.log("Updated Data:", updatedData);
   };
+  const validateStudentData = (students) => {
+    let errors = [];
+
+    students.forEach((student, index) => {
+      const { name, email, fathername, mothername, fathermno, mothermno } =
+        student;
+
+      // Validate name (should not be empty or null)
+      if (!name || name.trim() === "") {
+        errors.push(`Student at  roll_no ${index + 1} has an invalid name.`);
+      }
+      if (!fathername || fathername.trim() === "") {
+        errors.push(
+          `Student at  roll_no ${index + 1} has an invalid fathername.`
+        );
+      }
+      if (!mothername || mothername.trim() === "") {
+        errors.push(
+          `Student at  roll_no ${index + 1} has an invalid mothername.`
+        );
+      }
+      // Validate email (should be a valid email)
+      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!email || !emailPattern.test(email)) {
+        errors.push(`Student at roll_no ${index + 1} has an invalid email.`);
+      }
+
+      // Validate father's mobile number (should be 10 digits)
+      if (!fathermno || fathermno.length !== 10 || isNaN(fathermno)) {
+        errors.push(
+          `Student at roll_no ${
+            index + 1
+          } has an invalid father's mobile number.`
+        );
+      }
+
+      // Validate mother's mobile number (should be 10 digits)
+      if (!mothermno || mothermno.length !== 10 || isNaN(mothermno)) {
+        errors.push(
+          `Student at roll_no ${
+            index + 1
+          } has an invalid mother's mobile number.`
+        );
+      }
+    });
+
+    // If there are errors, alert them and return false
+    if (errors.length > 0) {
+      alert(errors.join("\n")); // Display all errors at once
+      return false; // Prevent further execution of the function
+    }
+
+    return true; // Validation passed, continue execution
+  };
+
   const handleAdd = () => {
+    const last_roll =
+      StudentsData.data.length > 0
+        ? StudentsData.data[StudentsData.data.length - 1].rollno
+        : 0;
     const newRow = {
-      rollno: StudentsData.data.length + 1, // You can generate this dynamically if needed
+      rollno: last_roll + 1, // You can generate this dynamically if needed
       name: "",
       email: "",
       fathername: "",
@@ -73,6 +134,10 @@ const StudentManage = () => {
     }));
   };
   const handleSubmit = async () => {
+    const validationResult = validateStudentData(StudentsData.data);
+    if (!validationResult) {
+      return; // Stop execution if validation fails
+    }
     try {
       // Sending data back with a POST request
       const response = await axios.post(
@@ -111,6 +176,94 @@ const StudentManage = () => {
       alert(`Error while resetting password: ${err}`);
     }
   };
+  const handleInsertAbove = () => {
+    const updatedData = StudentsData.data;
+
+    // Split the array into two parts
+    const first_part = updatedData.slice(0, CurrRow);
+    const second_part = updatedData.slice(CurrRow);
+
+    // Create the new row to insert
+    const newRow = {
+      rollno: CurrRow + 1,
+      name: "",
+      email: "",
+      fathername: "",
+      mothername: "",
+      fathermno: "",
+      mothermno: "",
+    };
+
+    // Combine the parts with the new row inserted
+    const newData = [...first_part, newRow, ...second_part].map(
+      (item, index) => ({
+        ...item,
+        rollno: index + 1, // Adjust roll numbers sequentially
+      })
+    );
+
+    // Update the state with the new data
+    setStudentsData((prevData) => ({
+      ...prevData,
+      data: newData,
+    }));
+
+    // Optionally reset the current row selection
+    setCurrRow();
+  };
+
+  const handleInsertBelow = () => {
+    const updatedData = StudentsData.data;
+
+    // Split the array into two parts
+    const first_part = updatedData.slice(0, CurrRow + 1); // Include the current row
+    const second_part = updatedData.slice(CurrRow + 1); // Start after the current row
+
+    // Create the new row to insert
+    const newRow = {
+      rollno: CurrRow + 2, // Roll number should reflect its new position
+      name: "",
+      email: "",
+      fathername: "",
+      mothername: "",
+      fathermno: "",
+      mothermno: "",
+    };
+
+    // Combine the parts with the new row inserted
+    const newData = [...first_part, newRow, ...second_part].map(
+      (item, index) => ({
+        ...item,
+        rollno: index + 1, // Adjust roll numbers sequentially
+      })
+    );
+
+    // Update the state with the new data
+    setStudentsData((prevData) => ({
+      ...prevData,
+      data: newData,
+    }));
+
+    // Optionally reset the current row selection
+    setCurrRow();
+  };
+
+  console.log(StudentsData);
+  const handleDelete = (index) => {
+    const updatedData = StudentsData.data.filter((_, i) => i !== index);
+
+    // Update the roll numbers to ensure they remain sequential
+    const newData = updatedData.map((item, idx) => ({
+      ...item,
+      rollno: idx + 1, // Recalculate roll numbers
+    }));
+
+    // Update the state
+    setStudentsData((prevData) => ({
+      ...prevData,
+      data: newData,
+    }));
+  };
   return (
     <>
       <Layout>
@@ -141,6 +294,47 @@ const StudentManage = () => {
                 </button>
               )}
             </div>
+            <div className="flex items-center gap-3">
+              <button
+                className={`rounded-xl p-3 flex justify-center items-center gap-1 ${
+                  CurrRow || CurrRow === 0
+                    ? "bg-violet-800 text-white hover:bg-violet-200 hover:text-violet-800"
+                    : "bg-gray-400 text-gray-600 cursor-not-allowed"
+                }`}
+                onClick={() => {
+                  handleInsertAbove();
+                }}
+                disabled={CurrRow === undefined}
+              >
+                Insert Above
+              </button>
+              <button
+                className={`rounded-xl p-3 flex justify-center items-center gap-1 ${
+                  CurrRow || CurrRow === 0
+                    ? "bg-violet-800 text-white hover:bg-violet-200 hover:text-violet-800"
+                    : "bg-gray-400 text-gray-600 cursor-not-allowed"
+                }`}
+                onClick={() => {
+                  handleInsertBelow();
+                }}
+                disabled={CurrRow === undefined}
+              >
+                Insert Below
+              </button>
+              <button
+                className={`rounded-xl p-3 flex justify-center items-center gap-1 ${
+                  CurrRow || CurrRow === 0
+                    ? "bg-violet-800 text-white hover:bg-violet-200 hover:text-violet-800"
+                    : "bg-gray-400 text-gray-600 cursor-not-allowed"
+                }`}
+                onClick={() => {
+                  setCurrRow();
+                }}
+                disabled={CurrRow === undefined}
+              >
+                Clear Selection
+              </button>
+            </div>
             <div className="w-full border-2 border-gray-200 p-3  h-[60vh] overflow-y-auto">
               <div className="overflow-x-auto">
                 {StudentsData && (
@@ -152,7 +346,7 @@ const StudentManage = () => {
                             <th
                               key={index}
                               className="border border-gray-200 px-6 py-3 
-                              text-left text-sm  text-gray-600 font-semibold"
+                              text-left text-sm  text-gray-600 font-semibold capitalize"
                             >
                               {item}
                             </th>
@@ -165,10 +359,26 @@ const StudentManage = () => {
                       >
                         Password
                       </th>
+                      <th
+                        className="border border-gray-200 px-6 py-3 text-left text-sm 
+                      text-gray-600 font-semibold"
+                      >
+                        Delete
+                      </th>
                     </thead>
                     <tbody>
                       {StudentsData.data.map((item, index) => (
-                        <tr className="odd:bg-white even:bg-gray-50">
+                        <tr
+                          className={`${
+                            CurrRow === index
+                              ? "bg-violet-50"
+                              : "odd:bg-white even:bg-gray-50"
+                          }`}
+                          onClick={() => {
+                            setCurrRow(index);
+                            console.log(CurrRow);
+                          }}
+                        >
                           {Object.entries(item).map(([key, value], ind) => {
                             if (
                               key !== "rollno" &&
@@ -184,9 +394,10 @@ const StudentManage = () => {
                                         ? "bg-gray-50"
                                         : "bg-white"
                                     }`}
-                                    defaultValue={value}
-                                    onChange={(e) =>
-                                      handleCellChange(e, { index, ind })
+                                    value={value} // Use `value` instead of `defaultValue`
+                                    onChange={
+                                      (e) =>
+                                        handleCellChange(e, { index, ind, key }) // Pass `key` to identify the property
                                     }
                                   />
                                 </td>
@@ -198,7 +409,7 @@ const StudentManage = () => {
                               return (
                                 <td
                                   className="border border-gray-200 
-                                px-6 py-4 text-sm text-gray-700 "
+              px-6 py-4 text-sm text-gray-700"
                                 >
                                   <input
                                     type="number"
@@ -207,11 +418,11 @@ const StudentManage = () => {
                                         ? "bg-gray-50"
                                         : "bg-white"
                                     }`}
-                                    key={`${index}${ind}`}
-                                    onChange={(e) =>
-                                      handleCellChange(e, { index, ind })
+                                    value={value} // Use `value` instead of `defaultValue`
+                                    onChange={
+                                      (e) =>
+                                        handleCellChange(e, { index, ind, key }) // Pass `key` to identify the property
                                     }
-                                    defaultValue={value}
                                     id="mno"
                                   />
                                 </td>
@@ -219,11 +430,22 @@ const StudentManage = () => {
                             } else {
                               return (
                                 <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
-                                  {value}
+                                  <input
+                                    type="number"
+                                    disabled={true}
+                                    className={`p-2 border rounded-lg ${
+                                      index % 2 !== 0
+                                        ? "bg-gray-50"
+                                        : "bg-white"
+                                    }`}
+                                    value={value} // Use `value` instead of `defaultValue`
+                                    id="mno"
+                                  />
                                 </td>
                               );
                             }
                           })}
+
                           <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
                             <button
                               className="rounded-xl p-3 bg-violet-800 text-white hover:bg-violet-200 
@@ -232,6 +454,16 @@ const StudentManage = () => {
                               onClick={() => handleReset(index)}
                             >
                               Reset Password
+                            </button>
+                          </td>
+                          <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
+                            <button
+                              className="rounded-xl p-3 bg-red-500 text-white hover:bg-red-200 
+                             hover:text-red-800 flex justify-center align-middle items-center gap-1"
+                              key={index}
+                              onClick={() => handleDelete(index)}
+                            >
+                              <FaTrash />
                             </button>
                           </td>
                         </tr>

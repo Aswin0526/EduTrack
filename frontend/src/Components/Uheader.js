@@ -15,7 +15,6 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
   const MOTO = "EDUCATE - ENRICH - EMPOWER";
   const [sidemenu, setsidemenu] = useState(false);
   const sidemenuRef = useRef(null);
-  const location = useLocation(); // Get the current route
 
   return (
     <div className="relative w-full h-screen flex flex-col gap-2">
@@ -44,12 +43,18 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
           {sidemenu && (
             <div
               className="menu absolute mt-2 flex flex-col align-middle items-center justify-center border-2 
-            border-gray text-sm lg:text-lg rounded-lg rounded-tr-none bg-white right-5 min-w-60 "
+            border-gray text-sm lg:text-lg rounded-lg rounded-tr-none bg-white right-5 min-w-60 gap-1"
               ref={sidemenuRef}
             >
               <div
-                className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 
-             hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+                className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 
+             hover:bg-violet-400 hover:text-white hover:cursor-pointer 
+             ${
+               window.location.pathname === "/TDASHBOARD" ||
+               window.location.pathname === "/PDASHBOARD"
+                 ? "bg-violet-400 text-white"
+                 : "bg-white"
+             }`}
                 onClick={() => {
                   setsidemenu(false);
                   window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
@@ -60,7 +65,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
               </div>
               {classSection && classSection !== null && (
                 <div
-                  className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
+                     hover:bg-violet-400 hover:text-white hover:cursor-pointer 
+                     ${
+                       window.location.pathname === "/marksUpload"
+                         ? "bg-violet-400 text-white"
+                         : "bg-white"
+                     }`}
                   onClick={() => {
                     setsidemenu(false);
                     window.location.href = "/marksUpload";
@@ -72,7 +83,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
               )}
               {classSection && classSection !== null && (
                 <div
-                  className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
+                  hover:bg-violet-400 hover:text-white hover:cursor-pointer 
+                  ${
+                    window.location.pathname === "/studentmanage"
+                      ? "bg-violet-400 text-white"
+                      : "bg-white"
+                  }`}
                   onClick={() => {
                     setsidemenu(false);
                     window.location.href = "/studentmanage";
@@ -84,8 +101,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
               )}
               {isAdmin === 1 && (
                 <div
-                  className="flex items-center align-middle gap-2 w-full p-2 pl-4 
-                    pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
+                  hover:bg-violet-400 hover:text-white hover:cursor-pointer 
+                  ${
+                    window.location.pathname === "/teachermanage"
+                      ? "bg-violet-400 text-white"
+                      : "bg-white"
+                  }`}
                   onClick={() => {
                     setsidemenu(false);
                     window.location.href = "/teachermanage";
@@ -129,11 +151,17 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
       <div className="w-full h-full flex overflow-hidden">
         <div
           className="w-[25%] hidden lg:flex flex-col max-h-full border-2 border-gray-200 m-4 
-        shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl"
+        shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl gap-3"
         >
           <div
-            className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
-             hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+            className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
+             hover:bg-violet-400 hover:text-white hover:cursor-pointer
+             ${
+               window.location.pathname === "/TDASHBOARD" ||
+               window.location.pathname === "/PDASHBOARD"
+                 ? "bg-violet-400 text-white"
+                 : "bg-white"
+             }`}
             onClick={() => {
               window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
             }}
@@ -143,8 +171,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
           </div>
           {classSection && classSection !== null && (
             <div
-              className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
-               hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
+              hover:bg-violet-400 hover:text-white hover:cursor-pointer
+              ${
+                window.location.pathname === "/marksUpload"
+                  ? "bg-violet-400 text-white"
+                  : "bg-white"
+              }`}
               onClick={() => {
                 setsidemenu(false);
                 window.location.href = "/marksUpload";
@@ -156,8 +189,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
           )}
           {classSection && classSection !== null && (
             <div
-              className="flex items-center align-middle gap-2 w-full p-4  rounded-xl
-              hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
+              hover:bg-violet-400 hover:text-white hover:cursor-pointer
+              ${
+                window.location.pathname === "/studentmanage"
+                  ? "bg-violet-400 text-white"
+                  : "bg-white"
+              }`}
               onClick={() => {
                 window.location.href = "/studentmanage";
               }}
@@ -168,8 +206,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
           )}
           {isAdmin === 1 && (
             <div
-              className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
-                     hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
+              hover:bg-violet-400 hover:text-white hover:cursor-pointer
+              ${
+                window.location.pathname === "/teachermanage"
+                  ? "bg-violet-400 text-white"
+                  : "bg-white"
+              }`}
               onClick={() => {
                 window.location.href = "/teachermanage";
               }}
