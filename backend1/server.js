@@ -754,12 +754,14 @@ app.post("/studentsData", (req, res) => {
                 rollno INT PRIMARY KEY,
                 name VARCHAR(255) not null CHECK (name != ''),
                 email VARCHAR(255),
-                fathername VARCHAR(255),
-                mothername VARCHAR(255),
+                fathername CHAR(10),
+                mothername CHAR(10),
                 fathermno VARCHAR(15),
                 mothermno VARCHAR(15),
                 username VARCHAR(10) not null unique,
-                password VARCHAR(255)
+                password VARCHAR(255),
+                CHECK (fathermno REGEXP '^[0-9]{10}$'),
+                CHECK (mothermno REGEXP '^[0-9]{10}$')
               )`,
               [`${classSection}_students`],
               (err2) => {
@@ -833,7 +835,7 @@ app.post("/updateStudentsData", (req, res) => {
 
         // Insert new rows sequentially after clearing the table
         const insertPromises = data.map((item) => {
-          return new Promise((resolve, reject) => {
+          return new Promise(async (resolve, reject) => {
             const values = [
               item.rollno,
               item.name,
@@ -843,13 +845,12 @@ app.post("/updateStudentsData", (req, res) => {
               item.fathermno,
               item.mothermno,
               `${classSection}_${item.rollno}`, // Username
-              "password123", // Default password
             ];
-
+            const hashedPassword = await bcrypt.hash("password123", 10); // Default password
             connection.query(
               `INSERT INTO ?? (rollno, name, email, fathername, mothername, fathermno, mothermno, username, password) 
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-              [`${classSection}_students`, ...values],
+              [`${classSection}_students`, ...values, hashedPassword],
               (err1, insertResults) => {
                 if (err1) {
                   console.error("Error inserting row:", err1);
@@ -877,6 +878,50 @@ app.post("/updateStudentsData", (req, res) => {
     );
   } else {
     res.status(400).send({ message: "Invalid data format." });
+  }
+});
+app.post("/resetStudentPassword/", async (req, res) => {
+  const { rollno, classSection } = req.body;
+
+  if (!rollno || !classSection) {
+    return res
+      .status(400)
+      .send({ message: "Roll number or class section is not valid" });
+  }
+
+  try {
+    const password = generateRandomPassword();
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Use template literals for table name
+    const tableName = `${classSection}_students`;
+
+    connection.query(
+      `UPDATE ${connection.escapeId(
+        tableName
+      )} SET password = ? WHERE rollno = ?`,
+      [hashedPassword, rollno],
+      (err, results) => {
+        if (err) {
+          console.error("Error updating password:", err);
+          return res.status(500).send({ message: "Internal server error." });
+        }
+
+        if (results.affectedRows === 1) {
+          res.send({
+            message: "Password reset successfully.",
+            newPassword: password,
+          });
+        } else {
+          res.status(404).send({
+            message: "Roll number not found in the specified class section.",
+          });
+        }
+      }
+    );
+  } catch (err) {
+    console.error("Error hashing password:", err);
+    res.status(500).send({ message: "Internal server error." });
   }
 });
 

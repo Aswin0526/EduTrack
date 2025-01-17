@@ -90,6 +90,27 @@ const StudentManage = () => {
       alert(`Error posting data: ${err}`);
     }
   };
+  const handleReset = async (index) => {
+    const currrowindex = index + 1;
+    try {
+      const response = await axios.post(
+        `http://localhost:5000/resetStudentPassword/`,
+        {
+          rollno: currrowindex,
+          classSection: data.classSection,
+        }
+      );
+      if (response.status === 200) {
+        const temp_data = response.data;
+        console.log(temp_data);
+        alert(
+          `Password changed successfully for roll no: ${currrowindex} password: ${temp_data.newPassword}`
+        );
+      }
+    } catch (err) {
+      alert(`Error while resetting password: ${err}`);
+    }
+  };
   return (
     <>
       <Layout>
@@ -130,14 +151,18 @@ const StudentManage = () => {
                           return (
                             <th
                               key={index}
-                              className="border border-gray-200 px-6 py-3 text-left text-sm font-medium text-gray-600"
+                              className="border border-gray-200 px-6 py-3 
+                              text-left text-sm  text-gray-600 font-semibold"
                             >
                               {item}
                             </th>
                           );
                         }
                       })}
-                      <th className="border border-gray-200 px-6 py-3 text-left text-sm font-medium text-gray-600">
+                      <th
+                        className="border border-gray-200 px-6 py-3 text-left text-sm 
+                      text-gray-600 font-semibold"
+                      >
                         Password
                       </th>
                     </thead>
@@ -199,6 +224,16 @@ const StudentManage = () => {
                               );
                             }
                           })}
+                          <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
+                            <button
+                              className="rounded-xl p-3 bg-violet-800 text-white hover:bg-violet-200 
+                             hover:text-violet-800 flex justify-center align-middle items-center gap-1"
+                              key={index}
+                              onClick={() => handleReset(index)}
+                            >
+                              Reset Password
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

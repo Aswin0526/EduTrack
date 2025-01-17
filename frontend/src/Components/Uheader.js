@@ -8,6 +8,7 @@ import { GrUpgrade } from "react-icons/gr";
 import { FaSignOutAlt } from "react-icons/fa";
 import { AiFillDashboard } from "react-icons/ai";
 import { MdOutlineLockReset } from "react-icons/md";
+import { FaChildren } from "react-icons/fa6";
 
 function Uheader({ isAdmin, classSection, username, role, children }) {
   const SCHOOL_NAME = "RESERVE BANK STAFF QUARTERS SCHOOL";
@@ -69,6 +70,18 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
                   Upload Marks
                 </div>
               )}
+              {classSection && classSection !== null && (
+                <div
+                  className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+                  onClick={() => {
+                    setsidemenu(false);
+                    window.location.href = "/studentmanage";
+                  }}
+                >
+                  <FaChildren />
+                  Manage Students
+                </div>
+              )}
               {isAdmin === 1 && (
                 <div
                   className="flex items-center align-middle gap-2 w-full p-2 pl-4 
@@ -122,7 +135,6 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
             className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
              hover:bg-violet-400 hover:text-white hover:cursor-pointer"
             onClick={() => {
-              setsidemenu(false);
               window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
             }}
           >
@@ -142,12 +154,23 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
               Upload Marks
             </div>
           )}
+          {classSection && classSection !== null && (
+            <div
+              className="flex items-center align-middle gap-2 w-full p-4  rounded-xl
+              hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+              onClick={() => {
+                window.location.href = "/studentmanage";
+              }}
+            >
+              <FaChildren />
+              Manage Students
+            </div>
+          )}
           {isAdmin === 1 && (
             <div
               className="flex items-center align-middle gap-2 w-full p-4 rounded-xl
                      hover:bg-violet-400 hover:text-white hover:cursor-pointer"
               onClick={() => {
-                setsidemenu(false);
                 window.location.href = "/teachermanage";
               }}
             >
@@ -159,7 +182,6 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
             className="flex items-center align-middle gap-2 w-full p-4   text-lg rounded-xl
                  hover:bg-red-400 hover:text-white hover:cursor-pointer"
             onClick={() => {
-              setsidemenu(false);
               localStorage.removeItem("token");
               window.location.reload();
             }}
