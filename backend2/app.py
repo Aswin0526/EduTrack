@@ -21,11 +21,12 @@ CORS(app, origins=["http://localhost:3000"])
 # Configure MySQL connection using environment variables
 app.config['MYSQL_HOST'] = os.getenv('DB_HOST')
 app.config['MYSQL_USER'] = os.getenv('DB_USER')
-app.config['MYSQL_PASSWORD'] = "aswindb"
+app.config['MYSQL_PASSWORD'] = os.getenv('DB_PASSWORD')
 app.config['MYSQL_DB'] = os.getenv('DB_NAME')
-app.config['MYSQL_PORT'] = 3307
+app.config['MYSQL_PORT'] = int(os.getenv('DB_PORT'))
 
 mysql = MySQL(app)
+
 
 # Secret key for JWT
 SECRET_KEY = os.getenv('SECRET_KEY')

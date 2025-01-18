@@ -775,7 +775,7 @@ app.post("/studentsData", (req, res) => {
 
   try {
     connection.query(
-      `SELECT rollno, name, email, fathername, mothername, fathermno, mothermno FROM ??`,
+      `SELECT rollno, name,email, fathername, mothername, fathermno, mothermno,DOB  FROM ??`,
       [`${classSection}_students`],
       (err, results) => {
         if (err) {
@@ -790,6 +790,7 @@ app.post("/studentsData", (req, res) => {
                 mothername CHAR(10),
                 fathermno VARCHAR(15),
                 mothermno VARCHAR(15),
+                DOB date,
                 username VARCHAR(10) not null unique,
                 password VARCHAR(255),
                 CHECK (fathermno REGEXP '^[0-9]{10}$'),
@@ -848,7 +849,12 @@ app.post("/studentsData", (req, res) => {
     res.status(500).send({ message: "Internal server error." });
   }
 });
-
+const dateFormat = (date) => {
+  if (!date) return "";
+  const localDate = new Date(date); // Create a date object
+  localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset()); // Adjust to UTC+0
+  return localDate.toISOString().split("T")[0]; // Return date portion only
+};
 app.post("/updateStudentsData", (req, res) => {
   const { classSection, data } = req.body; // Receive the data
 
@@ -871,6 +877,7 @@ app.post("/updateStudentsData", (req, res) => {
             const values = [
               item.rollno,
               item.name,
+              dateFormat(item.DOB),
               item.email,
               item.fathername,
               item.mothername,
@@ -878,10 +885,13 @@ app.post("/updateStudentsData", (req, res) => {
               item.mothermno,
               `${classSection}_${item.rollno}`, // Username
             ];
-            const hashedPassword = await bcrypt.hash("password123", 10); // Default password
+            const hashedPassword = await bcrypt.hash(
+              `password_${dateFormat(item.DOB)}`,
+              10
+            ); // Default password
             connection.query(
-              `INSERT INTO ?? (rollno, name, email, fathername, mothername, fathermno, mothermno, username, password) 
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO ?? (rollno, name,DOB, email, fathername, mothername, fathermno, mothermno, username, password) 
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)`,
               [`${classSection}_students`, ...values, hashedPassword],
               (err1, insertResults) => {
                 if (err1) {

@@ -7,6 +7,7 @@ import { FaTrash } from "react-icons/fa";
 const StudentManage = () => {
   const [data, setdata] = useState();
   const [StudentsData, setStudentsData] = useState();
+  const [disabled_passwords, setdisabled_passwords] = useState([]);
   const [CurrRow, setCurrRow] = useState();
   useEffect(() => {
     const fetchData = async () => {
@@ -21,24 +22,23 @@ const StudentManage = () => {
     };
     fetchData();
   }, []);
-  useEffect(() => {
-    const fetchstudentsData = async () => {
-      try {
-        const response = await axios.post(
-          "http://localhost:5000/studentsData",
-          { classSection: data.classSection }
-        );
+  const fetchstudentsData = async () => {
+    try {
+      const response = await axios.post("http://localhost:5000/studentsData", {
+        classSection: data.classSection,
+      });
 
-        const temp_data = response.data;
-        setStudentsData(temp_data);
-        console.log(temp_data);
-        if (temp_data.columns.length === 0) {
-          window.location.reload();
-        }
-      } catch (err) {
-        alert(`Error while fetching: ${err.message}`);
+      const temp_data = response.data;
+      setStudentsData(temp_data);
+
+      if (temp_data.columns.length === 0) {
+        window.location.reload();
       }
-    };
+    } catch (err) {
+      alert(`Error while fetching: ${err.message}`);
+    }
+  };
+  useEffect(() => {
     if (data) {
       fetchstudentsData();
     }
@@ -55,19 +55,20 @@ const StudentManage = () => {
       ...prevData,
       data: updatedData, // assuming "data" is the key you want to update in the state
     }));
-
-    console.log("Updated Data:", updatedData);
   };
   const validateStudentData = (students) => {
     let errors = [];
 
     students.forEach((student, index) => {
-      const { name, email, fathername, mothername, fathermno, mothermno } =
+      const { name, email, fathername, mothername, fathermno, mothermno, DOB } =
         student;
 
       // Validate name (should not be empty or null)
       if (!name || name.trim() === "") {
         errors.push(`Student at  roll_no ${index + 1} has an invalid name.`);
+      }
+      if (!DOB || DOB.trim() === "") {
+        errors.push(`Student at  roll_no ${index + 1} has an invalid date.`);
       }
       if (!fathername || fathername.trim() === "") {
         errors.push(
@@ -112,7 +113,7 @@ const StudentManage = () => {
 
     return true; // Validation passed, continue execution
   };
-
+  console.log(disabled_passwords);
   const handleAdd = () => {
     const last_roll =
       StudentsData.data.length > 0
@@ -126,7 +127,9 @@ const StudentManage = () => {
       mothername: "",
       fathermno: "",
       mothermno: "",
+      DOB: "",
     };
+    setdisabled_passwords([...disabled_passwords, last_roll]);
     const updatedData = [...StudentsData.data, newRow];
     setStudentsData((prevData) => ({
       ...prevData,
@@ -150,6 +153,11 @@ const StudentManage = () => {
 
       if (response.status === 200) {
         alert("Data posted successfully");
+        setdisabled_passwords([]);
+        setCurrRow();
+        if (data) {
+          fetchstudentsData();
+        }
       }
     } catch (err) {
       alert(`Error posting data: ${err}`);
@@ -167,7 +175,7 @@ const StudentManage = () => {
       );
       if (response.status === 200) {
         const temp_data = response.data;
-        console.log(temp_data);
+
         alert(
           `Password changed successfully for roll no: ${currrowindex} password: ${temp_data.newPassword}`
         );
@@ -192,7 +200,21 @@ const StudentManage = () => {
       mothername: "",
       fathermno: "",
       mothermno: "",
+      DOB: "",
     };
+    setdisabled_passwords((prevState) => {
+      // Add CurrRow to the previous state
+      const updatedList = [...prevState, CurrRow];
+
+      // Increment all items except the last one
+      return updatedList.map((item, index) => {
+        if (index !== updatedList.length - 1 && CurrRow <= item) {
+          return item + 1; // Increment all items except the last one
+        } else {
+          return item; // Keep the last item unchanged
+        }
+      });
+    });
 
     // Combine the parts with the new row inserted
     const newData = [...first_part, newRow, ...second_part].map(
@@ -228,8 +250,21 @@ const StudentManage = () => {
       mothername: "",
       fathermno: "",
       mothermno: "",
+      DOB: "",
     };
+    setdisabled_passwords((prevState) => {
+      // Add CurrRow to the previous state
+      const updatedList = [...prevState, CurrRow + 1];
 
+      // Increment all items except the last one
+      return updatedList.map((item, index) => {
+        if (index !== updatedList.length - 1 && CurrRow + 1 <= item) {
+          return item + 1; // Increment all items except the last one
+        } else {
+          return item; // Keep the last item unchanged
+        }
+      });
+    });
     // Combine the parts with the new row inserted
     const newData = [...first_part, newRow, ...second_part].map(
       (item, index) => ({
@@ -248,7 +283,6 @@ const StudentManage = () => {
     setCurrRow();
   };
 
-  console.log(StudentsData);
   const handleDelete = (index) => {
     const updatedData = StudentsData.data.filter((_, i) => i !== index);
 
@@ -264,6 +298,15 @@ const StudentManage = () => {
       data: newData,
     }));
   };
+  const dateFormat = (date) => {
+    if (!date) return "";
+    const localDate = new Date(date); // Create a date object
+    localDate.setMinutes(
+      localDate.getMinutes() - localDate.getTimezoneOffset()
+    ); // Adjust to UTC+0
+    return localDate.toISOString().split("T")[0]; // Return date portion only
+  };
+
   return (
     <>
       <Layout>
@@ -376,14 +419,14 @@ const StudentManage = () => {
                           }`}
                           onClick={() => {
                             setCurrRow(index);
-                            console.log(CurrRow);
                           }}
                         >
                           {Object.entries(item).map(([key, value], ind) => {
                             if (
                               key !== "rollno" &&
                               key !== "fathermno" &&
-                              key !== "mothermno"
+                              key !== "mothermno" &&
+                              key !== "DOB"
                             ) {
                               return (
                                 <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
@@ -403,8 +446,8 @@ const StudentManage = () => {
                                 </td>
                               );
                             } else if (
-                              key === "fathermno" ||
-                              key === "mothermno"
+                              (key === "fathermno" || key === "mothermno") &&
+                              key !== "DOB"
                             ) {
                               return (
                                 <td
@@ -427,9 +470,31 @@ const StudentManage = () => {
                                   />
                                 </td>
                               );
+                            } else if (key === "DOB") {
+                              return (
+                                <td
+                                  className="border border-gray-200 
+              px-6 py-4 text-sm text-gray-700"
+                                >
+                                  <input
+                                    type="date"
+                                    className={`p-2 border rounded-lg ${
+                                      index % 2 !== 0
+                                        ? "bg-gray-50"
+                                        : "bg-white"
+                                    }`}
+                                    value={dateFormat(value)} // Use `value` instead of `defaultValue`
+                                    onChange={
+                                      (e) =>
+                                        handleCellChange(e, { index, ind, key }) // Pass `key` to identify the property
+                                    }
+                                    id="mno"
+                                  />
+                                </td>
+                              );
                             } else {
                               return (
-                                <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
+                                <td className="border  px-6 py-4 text-sm ">
                                   <input
                                     type="number"
                                     disabled={true}
@@ -437,6 +502,10 @@ const StudentManage = () => {
                                       index % 2 !== 0
                                         ? "bg-gray-50"
                                         : "bg-white"
+                                    }  ${
+                                      disabled_passwords.includes(index)
+                                        ? "border-violet-800 text-violet-800"
+                                        : "border-gray-200 text-gray-700"
                                     }`}
                                     value={value} // Use `value` instead of `defaultValue`
                                     id="mno"
@@ -448,10 +517,15 @@ const StudentManage = () => {
 
                           <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
                             <button
-                              className="rounded-xl p-3 bg-violet-800 text-white hover:bg-violet-200 
-                             hover:text-violet-800 flex justify-center align-middle items-center gap-1"
+                              className={`rounded-xl p-3   flex justify-center align-middle items-center gap-1
+                             ${
+                               disabled_passwords.length > 0
+                                 ? "bg-gray-400 text-gray-600 cursor-not-allowed"
+                                 : "bg-violet-800 text-white hover:bg-violet-200 hover:text-violet-800"
+                             }`}
                               key={index}
                               onClick={() => handleReset(index)}
+                              disabled={disabled_passwords.length > 0}
                             >
                               Reset Password
                             </button>
