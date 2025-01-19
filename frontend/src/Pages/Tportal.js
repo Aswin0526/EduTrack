@@ -3,12 +3,14 @@ import Ufooter from "../Components/Ufooter";
 import React, { useEffect, useState, useRef } from "react";
 import DropdownComp from "../Components/DropdownComp";
 import Layout from "../Components/Layout";
+import Popup from "../Components/Popup";
 
 const Tportal = () => {
   const [data, setdata] = useState();
   const [Classdata, setClassdata] = useState();
   const [Dropdowndata, setDropdowndata] = useState();
   const [visible, setvisible] = useState(false);
+  const [visiblePopup, setvisiblePopup] = useState(false);
   const [CurrClass, setCurrClass] = useState();
   const [tests, settests] = useState();
   const [testButtons, settestButtons] = useState();
@@ -91,7 +93,7 @@ const Tportal = () => {
                 setCurrClass(item);
               }}
             >
-              Class Assigned: {item}
+              className Assigned: {item}
             </div>
           );
         });
@@ -145,16 +147,25 @@ const Tportal = () => {
       const handletest = () => {
         const temp_testButtons = tests.map((item, index) => {
           return (
-            <button
-              className="flex justify-center align-middle items-center
-         p-3 text-md font-medium rounded-md bg-violet-800 text-white hover:border-2 
-         hover:border-blue-200 hover:bg-blue-100 hover:text-violet-800"
-              onClick={() => {
-                setCurr_test(item.TABLE_NAME);
-              }}
+            <div
+              className="p-4 rounded-xl flex flex-col items-center gap-3 border-2 border-gray-100 w-full sm:w-[300px]
+          shadow-[5px_5px_0px_0px_rgba(109,40,217)]"
             >
-              {item.TABLE_NAME}
-            </button>
+              <h1 className="text-xl font-semibold capitalize">
+                {item.TABLE_NAME}
+              </h1>
+              <button
+                className="flex justify-center align-middle items-center
+         px-3 py-2 text-md font-medium rounded-md bg-violet-800 text-white 
+          hover:bg-violet-100 hover:text-violet-800"
+                onClick={() => {
+                  setCurr_test(item.TABLE_NAME);
+                  setvisiblePopup(true);
+                }}
+              >
+                View Results
+              </button>
+            </div>
           );
         });
         settestButtons(temp_testButtons);
@@ -247,7 +258,7 @@ const Tportal = () => {
       const img = document.createElement("img");
       img.src = imageURL;
       img.alt = "Performance Chart";
-      img.className = "performance-chart"; // Add class for styling (optional)
+      img.className = "performance-chart"; // Add className for styling (optional)
 
       // Append the image to a container (e.g., a div)
       const imgContainer = document.getElementById("image-container");
@@ -262,6 +273,92 @@ const Tportal = () => {
     <>
       <Layout>
         <div className="body flex flex-col w-full align-middle p-5 lg:p-10 md:gap-4 lg:gap-6">
+          {Curr_test && (
+            <Popup
+              visible={visiblePopup}
+              setvisible={setvisiblePopup}
+              title={Curr_test}
+            >
+              {FrontendTestData ? (
+                <div className="px-5 m-3 w-full">
+                  <h1>Results - </h1>
+                  <div className="w-full max-h-[50vh] border-2   overflow-x-auto overflow-y-auto">
+                    <table className="table-auto  border-collapse border border-gray-400 w-full">
+                      <thead>
+                        <tr className="bg-violet-800 text-white">
+                          {testData && testData[0] && (
+                            <>
+                              {Object.keys(testData[0]).map((key, index) => (
+                                <th
+                                  key={index}
+                                  className="p-2 border border-gray-300 text-center"
+                                >
+                                  {key}
+                                </th>
+                              ))}
+                            </>
+                          )}
+                        </tr>
+                      </thead>
+
+                      <tbody className="max-h-[20vh]">
+                        {testData.map((row, rowIndex) => (
+                          <tr
+                            key={rowIndex}
+                            className={`p-20  ${
+                              rowIndex % 2 === 0 ? "bg-gray-100" : "bg-white"
+                            }`}
+                          >
+                            {Object.values(row).map((cell, cellIndex) => (
+                              <td
+                                key={cellIndex}
+                                className="p-2 border border-gray-300 text-center"
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="Individual-performance flex flex-col items-center justify-center p-6 border rounded-lg shadow-md bg-gray-50 m-3">
+                    <form
+                      action=""
+                      className="flex flex-col w-full max-w-sm"
+                      onSubmit={handleIndPer}
+                    >
+                      <label
+                        htmlFor="rollno"
+                        className="text-lg font-medium text-gray-700 mb-2"
+                      >
+                        Roll Number:
+                      </label>
+                      <input
+                        ref={rollno}
+                        type="text"
+                        name="rollno"
+                        id="rollno"
+                        placeholder="Enter roll number"
+                        className="p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                      />
+                      <button
+                        type="submit"
+                        className="mt-4 bg-violet-800 text-white py-2 px-4 rounded-lg shadow hover:bg-violet-100 
+                        hover:text-violet-800"
+                      >
+                        View Performance
+                      </button>
+                    </form>
+                    <div id="image-container" className="mt-6"></div>
+                  </div>
+                </div>
+              ) : (
+                "No test selected :("
+              )}
+            </Popup>
+          )}
           <div className="title  flex">
             {data && (
               <div className="flex flex-col w-full align-middle mr-auto  gap-2">
@@ -269,37 +366,55 @@ const Tportal = () => {
                   Hi {data.ct_name},
                 </h1>
                 <div className="p-2">
-                  <div
-                    className="border-2 border-gray-200 rounded-xl p-3 shadow-[0_3px_10px_rgb(0,0,0,0.2)]
-                   inline-block md:min-w-[280px]"
-                  >
-                    <div className="text-md md:text-lg lg:text-xl flex gap-3">
-                      Your ID number:
-                      <span className="ml-auto font-semibold"> {data.id}</span>
-                    </div>
-                    <div className="text-md md:text-lg lg:text-xl flex gap-3">
-                      Your Username:
-                      <span className="ml-auto font-semibold">
-                        {" "}
-                        {data.username}
-                      </span>
-                    </div>
-                    <div className="text-md md:text-lg lg:text-xl flex gap-3">
-                      Your Role: :
-                      <span className="ml-auto font-semibold">
-                        {" "}
-                        {data.role}
-                      </span>
-                    </div>
-                    {data && data.classSection !== null && (
-                      <div className="text-md md:text-lg lg:text-xl flex gap-3">
-                        Class Teacher of:
-                        <span className="ml-auto font-semibold">
-                          {" "}
-                          {data.classSection}
-                        </span>
-                      </div>
-                    )}
+                  <div className="overflow-x-auto">
+                    <table className="w-[500px] border-collapse">
+                      <thead>
+                        <tr className="bg-violet-800 ">
+                          <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                            Field
+                          </th>
+                          <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                            Details
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Your ID:
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            {data.id}
+                          </td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Username:
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            {data.username}
+                          </td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Role:
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            {data.role}
+                          </td>
+                        </tr>
+                        {data.role === "ClassTeacher" && (
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                              className Teacher of:
+                            </td>
+                            <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                              {data.classSection}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
@@ -310,7 +425,7 @@ const Tportal = () => {
               <DropdownComp
                 visible={visible}
                 setvisible={setvisible}
-                value="Class Handled"
+                value="className Handled"
               >
                 {Dropdowndata}
               </DropdownComp>
@@ -331,7 +446,7 @@ const Tportal = () => {
             </div>
           )}
 
-          <div
+          {/* <div
             className={`space w-full flex align-middle justify-center 
             items-center h-[60vh] rounded-md m-3 ${
               FrontendTestData ? "border-2 border-gray-300" : "bg-gray-300"
@@ -342,82 +457,7 @@ const Tportal = () => {
               maxHeight: "80vh",
               width: "100%",
             }}
-          >
-            {FrontendTestData ? (
-              <div>
-                <h1>Results - </h1>
-                <table className="table-auto border-collapse border border-gray-400 w-full">
-                  <thead>
-                    <tr className="bg-violet-700 text-white">
-                      {testData && testData[0] && (
-                        <>
-                          {Object.keys(testData[0]).map((key, index) => (
-                            <th
-                              key={index}
-                              className="p-2 border border-gray-300 text-center"
-                            >
-                              {key}
-                            </th>
-                          ))}
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {testData.map((row, rowIndex) => (
-                      <tr
-                        key={rowIndex}
-                        className={`p-20  ${
-                          rowIndex % 2 === 0 ? "bg-gray-100" : "bg-white"
-                        }`}
-                      >
-                        {Object.values(row).map((cell, cellIndex) => (
-                          <td
-                            key={cellIndex}
-                            className="p-2 border border-gray-300 text-center"
-                          >
-                            {cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                <div className="Individual-performance flex flex-col items-center justify-center p-6 border rounded-lg shadow-md bg-gray-50">
-                  <form
-                    action=""
-                    className="flex flex-col w-full max-w-sm"
-                    onSubmit={handleIndPer}
-                  >
-                    <label
-                      htmlFor="rollno"
-                      className="text-lg font-medium text-gray-700 mb-2"
-                    >
-                      Roll Number:
-                    </label>
-                    <input
-                      ref={rollno}
-                      type="text"
-                      name="rollno"
-                      id="rollno"
-                      placeholder="Enter roll number"
-                      className="p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                    />
-                    <button
-                      type="submit"
-                      className="mt-4 bg-violet-600 text-white py-2 px-4 rounded-lg shadow hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2"
-                    >
-                      View Performance
-                    </button>
-                  </form>
-                  <div id="image-container" className="mt-6"></div>
-                </div>
-              </div>
-            ) : (
-              "No test selected :("
-            )}
-          </div>
+          ></div> */}
         </div>
       </Layout>
     </>
