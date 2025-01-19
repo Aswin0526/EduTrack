@@ -4,6 +4,8 @@ import React, { useEffect, useState, useRef } from "react";
 import DropdownComp from "../Components/DropdownComp";
 import Layout from "../Components/Layout";
 import Popup from "../Components/Popup";
+import { BsWhatsapp } from "react-icons/bs";
+import { FaCloudUploadAlt } from "react-icons/fa";
 
 const Tportal = () => {
   const [data, setdata] = useState();
@@ -11,6 +13,7 @@ const Tportal = () => {
   const [Dropdowndata, setDropdowndata] = useState();
   const [visible, setvisible] = useState(false);
   const [visiblePopup, setvisiblePopup] = useState(false);
+  const [visiblePopup1, setvisiblePopup1] = useState(false);
   const [CurrClass, setCurrClass] = useState();
   const [tests, settests] = useState();
   const [testButtons, settestButtons] = useState();
@@ -148,7 +151,7 @@ const Tportal = () => {
         const temp_testButtons = tests.map((item, index) => {
           return (
             <div
-              className="p-4 rounded-xl flex flex-col items-center gap-3 border-2 border-gray-100 w-full sm:w-[300px]
+              className="p-4 rounded-xl flex flex-col items-center gap-3 border-2 border-gray-100 w-full md:w-[300px]
           shadow-[5px_5px_0px_0px_rgba(109,40,217)]"
             >
               <h1 className="text-xl font-semibold capitalize">
@@ -323,40 +326,210 @@ const Tportal = () => {
                     </table>
                   </div>
 
-                  <div className="Individual-performance flex flex-col items-center justify-center p-6 border rounded-lg shadow-md bg-gray-50 m-3">
-                    <form
-                      action=""
-                      className="flex flex-col w-full max-w-sm"
-                      onSubmit={handleIndPer}
+                  <div
+                    className="Individual-performance flex flex-col items-center justify-center p-6 
+                  border rounded-lg shadow-md bg-gray-50 m-3"
+                  >
+                    <div
+                      className="p-6 flex flex-col items-center border-2 border-gray-100 bg-white
+                    rounded-xl w-full md:w-[500px] shadow-[5px_5px_0px_0px_rgba(109,40,217)]"
                     >
-                      <label
-                        htmlFor="rollno"
-                        className="text-lg font-medium text-gray-700 mb-2"
-                      >
-                        Roll Number:
-                      </label>
-                      <input
-                        ref={rollno}
-                        type="text"
-                        name="rollno"
-                        id="rollno"
-                        placeholder="Enter roll number"
-                        className="p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                      />
-                      <button
-                        type="submit"
-                        className="mt-4 bg-violet-800 text-white py-2 px-4 rounded-lg shadow hover:bg-violet-100 
+                      <h1 className="font-semibold text-xl text-violet-800">
+                        View Induvidual Performance
+                      </h1>
+                      {/* <form
+                        action=""
+                        className="flex flex-col w-full max-w-sm"
+                        onSubmit={handleIndPer}
+                      > */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3">
+                        <input
+                          ref={rollno}
+                          type="text"
+                          name="rollno"
+                          id="rollno"
+                          placeholder="Roll No."
+                          className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                        />
+                        <button
+                          onClick={() => setvisiblePopup1(true)}
+                          className=" bg-violet-800 text-white p-3 rounded-lg shadow hover:bg-violet-100 
                         hover:text-violet-800"
-                      >
-                        View Performance
-                      </button>
-                    </form>
-                    <div id="image-container" className="mt-6"></div>
+                        >
+                          View Performance
+                        </button>
+                      </div>
+                      {/* </form> */}
+                    </div>
+                    <div
+                      className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2
+                    gap-3 p-3 py-10 w-full"
+                    >
+                      <div
+                        id="image-container"
+                        className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
+                      ></div>
+                      <div
+                        id="image-container"
+                        className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
+                      ></div>
+                      <div
+                        id="image-container"
+                        className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
+                      ></div>
+                    </div>
                   </div>
                 </div>
               ) : (
                 "No test selected :("
               )}
+            </Popup>
+          )}
+          {Curr_test && (
+            <Popup
+              visible={visiblePopup1}
+              setvisible={setvisiblePopup1}
+              title={"Induvidual Performance"}
+            >
+              <div className="w-full bg-gray-50 border border-gray-100 rounded-xl m-2 flex flex-col p-3">
+                <div className="w-full overflow-x-auto border border-gray-100">
+                  <table className="w-[500px] border-collapse">
+                    <thead>
+                      <tr className="bg-violet-800 ">
+                        <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                          Field
+                        </th>
+                        <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                          Details
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="hover:bg-gray-50">
+                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                          Roll No.
+                        </td>
+                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                          Fill here
+                        </td>
+                      </tr>
+                      <tr className="hover:bg-gray-50">
+                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                          Name:
+                        </td>
+                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                          Fill here
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div
+                  className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2
+                    gap-3 p-3 py-10"
+                >
+                  <div
+                    id="image-container"
+                    className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
+                  ></div>
+                  <div
+                    id="image-container"
+                    className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
+                  ></div>
+                  <div
+                    id="image-container"
+                    className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
+                  ></div>
+                </div>
+                <div
+                  className="w-full   border border-gray-100 flex flex-col items-center 
+                justify-center gap-3"
+                >
+                  <div className="w-full md:w-[500px] overflow-x-auto">
+                    <table className="w-[500px] border-collapse">
+                      <thead>
+                        <tr className="bg-violet-800 ">
+                          <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                            Field
+                          </th>
+                          <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                            Details
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Roll No.
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Fill here
+                          </td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Name:
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Fill here
+                          </td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Marks:
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            Fill here
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="w-full md:w-[700px] p-3 border border-gray-100 flex flex-col gap-3">
+                    <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Name"
+                        className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Email"
+                        className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                      />
+                    </div>
+                    <div className="w-full grid grid-cols-1 gap-3">
+                      <textarea
+                        className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500
+                            h-[20vh]"
+                        placeholder="Message"
+                      />
+                      <div className="flex flex-col gap-3 justify-center align-middle items-center">
+                        <button
+                          className="flex justify-center align-middle items-center
+         p-3 px-5 text-md font-medium rounded-md bg-violet-800 gap-1 text-white 
+          hover:bg-violet-100 hover:text-violet-800"
+                        >
+                          <FaCloudUploadAlt />
+                          Submit
+                        </button>
+                        <button
+                          className="flex justify-center align-middle items-center
+         p-3 px-5 text-md font-medium rounded-md bg-green-400 gap-1 text-white 
+          hover:bg-green-100 hover:text-green-400 mr-auto"
+                        >
+                          <BsWhatsapp />
+                          Whatsapp
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </Popup>
           )}
           <div className="title  flex">
@@ -441,7 +614,7 @@ const Tportal = () => {
             </div>
           )}
           {testButtons && (
-            <div className="flex flex-col lg:flex-row w-full  gap-3 pl-3 pr-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 w-full  gap-3 pl-3 pr-3">
               {testButtons}
             </div>
           )}
