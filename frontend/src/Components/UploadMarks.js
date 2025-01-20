@@ -11,9 +11,11 @@ function UploadMarks({ CLASS, SECTION }) {
   const [subjects, setSubjects] = useState([]);
   const [subjectInputs, setSubjectInputs] = useState([]);
   const [totalMarks, setTotalMarks] = useState(0);
+  const [passMarks, setPassMarks] = useState(0);
   const [tableData, setTableData] = useState([]);
   const [email, setEmail] = useState("");
   const [Download, setDownload] = useState();
+
   useEffect(() => {
     // Fetch the email when the component mounts
     const fetchEmail = async () => {
@@ -50,6 +52,11 @@ function UploadMarks({ CLASS, SECTION }) {
 
     if (totalMarks <= 0) {
       alert("Please enter a valid total marks.");
+      return;
+    }
+
+    if (passMarks > totalMarks) {
+      alert("Please enter a valid Pass marks");
       return;
     }
 
@@ -112,6 +119,7 @@ function UploadMarks({ CLASS, SECTION }) {
         fathermno: row.fathermno,
         email: row.email,
         totalMarks: totalMarks * subjects.length,
+        passMarks: passMarks,
         obtainedMarks: calculateObtainedMarks(row.marks),
         individualMarks: row.marks,
       })),
@@ -214,6 +222,22 @@ function UploadMarks({ CLASS, SECTION }) {
             className="w-full border border-gray-300 rounded-md px-4 py-2"
             value={totalMarks}
             onChange={(e) => setTotalMarks(parseInt(e.target.value, 10) || 0)}
+          />
+        </div>
+
+        <div className="flex-1">
+          <label
+            className="block text-lg font-semibold mb-2"
+            htmlFor="passMarks"
+          >
+            Pass Marks per Subject:
+          </label>
+          <input
+            type="number"
+            id="passMarks"
+            className="w-full border border-gray-300 rounded-md px-4 py-2"
+            value={passMarks}
+            onChange={(e) => setPassMarks(parseInt(e.target.value, 10) || 0)}
           />
         </div>
 

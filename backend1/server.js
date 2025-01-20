@@ -136,73 +136,73 @@ app.post("/Tlogin", (req, res) => {
   );
 });
 
-const handleUpload = async (rows) => {
-  try {
-    // Get list of tables
-    console.log(rows);
-    const [tables] = await connection.promise().query("SHOW TABLES");
-    const tablesList = tables.map((field) =>
-      Object.values(field)[0].toLowerCase()
-    );
+// const handleUpload = async (rows) => {
+//   try {
+//     // Get list of tables
+//     console.log(rows);
+//     const [tables] = await connection.promise().query("SHOW TABLES");
+//     const tablesList = tables.map((field) =>
+//       Object.values(field)[0].toLowerCase()
+//     );
 
-    const examName = rows[rows.length - 1][0];
-    const className = rows[rows.length - 1][1];
-    const section = rows[rows.length - 1][2];
-    const tableName = `EXAM_${examName}_${className}${section}`.toUpperCase();
+//     const examName = rows[rows.length - 1][0];
+//     const className = rows[rows.length - 1][1];
+//     const section = rows[rows.length - 1][2];
+//     const tableName = `EXAM_${examName}_${className}${section}`.toUpperCase();
 
-    // Check if the table exists
-    if (tablesList.includes(tableName.toLowerCase())) {
-      await connection.promise().query(`DELETE FROM ${tableName}`);
-    } else {
-      const createTableQuery = `
-        CREATE TABLE ${tableName} (
-        SNO INT,
-        ROLLNO INT PRIMARY KEY,
-        STUDENTNAME VARCHAR(255),
-        FATHERNAME VARCHAR(255),
-        MOTHERNAME VARCHAR(255),
-        FATHERMNO BIGINT,
-        MOTHERMNO BIGINT,
-        EMAIL VARCHAR(255),
-        SCIENCE FLOAT,
-        MATHS FLOAT,       
-        L1 FLOAT,
-        L2 FLOAT,
-        SOCIALSTUDIES FLOAT,
-        PASSMARK FLOAT,
-        OBTAINEDMARK FLOAT,
-        TOTALMARK FLOAT,
-        ATTENDANCE FLOAT
-      );
-      `;
-      await connection.promise().query(createTableQuery);
-    }
+//     // Check if the table exists
+//     if (tablesList.includes(tableName.toLowerCase())) {
+//       await connection.promise().query(`DELETE FROM ${tableName}`);
+//     } else {
+//       const createTableQuery = `
+//         CREATE TABLE ${tableName} (
+//         SNO INT,
+//         ROLLNO INT PRIMARY KEY,
+//         STUDENTNAME VARCHAR(255),
+//         FATHERNAME VARCHAR(255),
+//         MOTHERNAME VARCHAR(255),
+//         FATHERMNO BIGINT,
+//         MOTHERMNO BIGINT,
+//         EMAIL VARCHAR(255),
+//         SCIENCE FLOAT,
+//         MATHS FLOAT,
+//         L1 FLOAT,
+//         L2 FLOAT,
+//         SOCIALSTUDIES FLOAT,
+//         PASSMARK FLOAT,
+//         OBTAINEDMARK FLOAT,
+//         TOTALMARK FLOAT,
+//         ATTENDANCE FLOAT
+//       );
+//       `;
+//       await connection.promise().query(createTableQuery);
+//     }
 
-    // Prepare the data rows for insertion (exclude metadata row)
-    const dataRows = rows.slice(2, -1);
+//     // Prepare the data rows for insertion (exclude metadata row)
+//     const dataRows = rows.slice(2, -1);
 
-    // Insert rows into the table
-    const insertQuery = `
-      INSERT INTO ${tableName} 
-      (SNO, ROLLNO, STUDENTNAME, FATHERNAME, MOTHERNAME, FATHERMNO, MOTHERMNO, EMAIL, 
-       SCIENCE, MATHS, L1, L2, SOCIALSTUDIES, PASSMARK, OBTAINEDMARK, TOTALMARK, ATTENDANCE) 
-      VALUES ?
-    `;
+//     // Insert rows into the table
+//     const insertQuery = `
+//       INSERT INTO ${tableName}
+//       (SNO, ROLLNO, STUDENTNAME, FATHERNAME, MOTHERNAME, FATHERMNO, MOTHERMNO, EMAIL,
+//        SCIENCE, MATHS, L1, L2, SOCIALSTUDIES, PASSMARK, OBTAINEDMARK, TOTALMARK, ATTENDANCE)
+//       VALUES ?
+//     `;
 
-    await connection.promise().beginTransaction();
-    await connection.promise().query(insertQuery, [dataRows]);
-    await connection.promise().commit();
+//     await connection.promise().beginTransaction();
+//     await connection.promise().query(insertQuery, [dataRows]);
+//     await connection.promise().commit();
 
-    return true;
-  } catch (error) {
-    console.error("Error in handleUpload:", error);
+//     return true;
+//   } catch (error) {
+//     console.error("Error in handleUpload:", error);
 
-    if (connection.promise().inTransaction) {
-      await connection.promise().rollback();
-    }
-    return false;
-  }
-};
+//     if (connection.promise().inTransaction) {
+//       await connection.promise().rollback();
+//     }
+//     return false;
+//   }
+// };
 
 app.post("/marksheet", async (req, res) => {
   const rows = req.body;
@@ -613,7 +613,7 @@ app.post("/upload-marks", (req, res) => {
   const tableName = `exam_${EXAM}_${CLASS}${SECTION}`;
 
   // Generate the columns for each subject dynamically based on the subject names
-  const subjectColumns = SUBJECTS.map((subject) => `\`${subject}\` INT`).join(
+  const subjectColumns = SUBJECTS.map((subject) => `${subject} INT`).join(
     ", "
   );
 
@@ -625,6 +625,7 @@ app.post("/upload-marks", (req, res) => {
       fathermno VARCHAR(10),
       email VARCHAR(255),
       totalMarks FLOAT,
+      passMarks FLOAT,
       obtainedMarks FLOAT,
       ${subjectColumns}
     );
@@ -641,7 +642,7 @@ app.post("/upload-marks", (req, res) => {
 
     // Prepare the data for insertion
     const insertDataQuery = `
-      INSERT INTO \`${tableName}\` (rollno, name, fathermno, email, totalMarks, obtainedMarks, ${SUBJECTS.join(
+      INSERT INTO \`${tableName}\` (rollno, name, fathermno, email, totalMarks,PassMarks, obtainedMarks, ${SUBJECTS.join(
       ", "
     )})
       VALUES ?
@@ -653,6 +654,7 @@ app.post("/upload-marks", (req, res) => {
       student.fathermno,
       student.email,
       student.totalMarks,
+      student.passMarks,
       student.obtainedMarks,
       ...student.individualMarks,
     ]);

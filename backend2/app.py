@@ -6,7 +6,10 @@ from datetime import datetime, timedelta
 from dotenv import load_dotenv
 import os
 import logging
+import matplotlib
 import matplotlib.pyplot as plt
+matplotlib.use('Agg') 
+import base64
 import io
 
 load_dotenv()
@@ -223,60 +226,204 @@ def view_results():
         return jsonify({"message": "Server Error"}), 500
 
 
-@app.route('/getStudentPerformance', methods=['POST'])
-def get_student_performance():
+@app.route('/getStudentData', methods=['POST'])
+def get_student_data():
+    data = request.json
+    student_id = data.get('studentId')
+    student_class = data.get('studentClass')
+
+    if not student_id or not student_class:
+        return jsonify({"error": "Student ID and Student Class are required"}), 400
+
     try:
-        # Get data from the request
-        data = request.get_json()
-        rollno = data.get('rollno')
-        curr_test = data.get('Curr_test')  # Table name
+        cursor = mysql.connection.cursor()
 
-        # Validate inputs
-        if not rollno or not curr_test:
-            return jsonify({"error": "Roll number and Current Test are required"}), 400
+        # Use formatted query string for table name
+        query = f"SELECT rollno,name,fathername,mothername,mothermno,fathermno,email,username FROM {student_class}_students WHERE rollno = %s"
+        cursor.execute(query, (student_id,))
+        result = cursor.fetchone()
+        cursor.close()
 
-        # Query the database
-        cur = mysql.connection.cursor()
-        query = f"SELECT * FROM `{curr_test}` WHERE rollno = %s"
-        cur.execute(query, (rollno,))
-        row = cur.fetchone()
+        if not result:
+            return jsonify({"message": "No Results Found"}), 404
 
-        # Close the cursor
-        cur.close()
-
-        if not row:
-            return jsonify({"error": "No data found for the given Roll Number"}), 404
-
-        # Fetch subject data dynamically (starting from the 7th column)
-        cur = mysql.connection.cursor()
-        cur.execute(f"DESCRIBE `{curr_test}`")
-        columns = cur.fetchall()
-        subject_names = [col[0] for col in columns[6:]]
-        scores = list(row[6:])  # Marks starting from the 7th column
-        print(subject_names,scores)
-
-        # Generate bar graph
-        plt.bar(subject_names, scores)
-        plt.xlabel('Subjects')
-        plt.ylabel('Marks')
-        plt.title(f'Performance of Roll No: {rollno} in {curr_test}')
-        plt.tight_layout()
-
-        # Save the graph to an in-memory buffer
-        buffer = io.BytesIO()
-        plt.savefig(buffer, format='png')
-        buffer.seek(0)
-        plt.close()
-
-        # Return the graph as a response
-        return Response(buffer, mimetype='image/png')
+        return jsonify(result), 200
 
     except Exception as e:
-        logger.error(f"Error occurred: {e}")
-        return jsonify({"error": "An unexpected error occurred", "details": str(e)}), 500
+        print("Error:", e)
+        return jsonify({"error": "Server error"}), 500
 
 
 
+@app.route('/getIndAnalytics', methods=['POST'])
+def get_marks():
+    data = request.json
+    table_name = data.get('studentTest')
+    roll_no = data.get('studentRollNo')
 
+    try:
+        cursor = mysql.connection.cursor()
+        query = f"SELECT * FROM {table_name} WHERE rollno = %s"
+        cursor.execute(query, (roll_no,))
+        result = cursor.fetchone()
+
+        if not result:
+            return jsonify({'error': 'No data found for the given roll number'}), 404
+
+        # Column names (excluding the first few fixed columns)
+        column_query = f"SHOW COLUMNS FROM {table_name}"
+        cursor.execute(column_query)
+        columns = cursor.fetchall()
+
+        # Extract subject names and marks (from 8th column onward)
+        subject_names = [col[0] for col in columns[7:]]
+        marks = list(result[7:])
+
+        # 1. First Graph: Student's Marks vs Subjects
+        plt.figure(figsize=(10, 6))
+        plt.bar(subject_names, marks, color='blue')
+        plt.xlabel('Subjects')
+        plt.ylabel('Marks')
+        plt.title('Marks vs Subjects')
+        plt.tight_layout()
+
+        # Save plot to a base64-encoded string
+        img1 = io.BytesIO()
+        plt.savefig(img1, format='png')
+        img1.seek(0)
+        base64_img1 = base64.b64encode(img1.read()).decode('utf-8')
+        plt.close()
+
+        # 2. Second Graph: Student vs Class Average
+        # Get the class average for each subject
+        class_avg_query = f"SELECT {', '.join([col[0] for col in columns[7:]])} FROM {table_name}"
+        cursor.execute(class_avg_query)
+        class_data = cursor.fetchall()
+
+        # Calculate the class averages
+        class_averages = [sum(col) / len(class_data) for col in zip(*class_data)]
+
+        # Generate the double bar graph
+        plt.figure(figsize=(10, 6))
+        bar_width = 0.35
+        x = range(len(subject_names))
+        plt.bar(x, marks, width=bar_width, color='blue', label='Student Marks')
+        plt.bar([p + bar_width for p in x], class_averages, width=bar_width, color='orange', label='Class Average')
+        plt.xlabel('Subjects')
+        plt.ylabel('Marks')
+        plt.title('Student vs Class Average')
+        plt.xticks([p + bar_width / 2 for p in x], subject_names)
+        plt.legend()
+        plt.tight_layout()
+
+        img2 = io.BytesIO()
+        plt.savefig(img2, format='png')
+        img2.seek(0)
+        base64_img2 = base64.b64encode(img2.read()).decode('utf-8')
+        plt.close()
+
+
+        # 3 graph
+        highest_marks_query = f"SELECT {', '.join([col[0] for col in columns[7:]])} FROM {table_name}"
+        cursor.execute(highest_marks_query)
+        class_data = cursor.fetchall()
+
+        # Get the highest marks for each subject
+        highest_marks = [max(col) for col in zip(*class_data)]
+
+        # Generate the double bar graph
+        plt.figure(figsize=(10, 6))
+        plt.bar(x, marks, width=bar_width, color='blue', label='Student Marks')
+        plt.bar([p + bar_width for p in x], highest_marks, width=bar_width, color='red', label='Highest Marks in Class')
+        plt.xlabel('Subjects')
+        plt.ylabel('Marks')
+        plt.title('Student Marks vs Highest Marks in Class')
+        plt.xticks([p + bar_width / 2 for p in x], subject_names)
+        plt.legend()
+        plt.tight_layout()
+
+        img3 = io.BytesIO()
+        plt.savefig(img3, format='png')
+        img3.seek(0)
+        base64_img3 = base64.b64encode(img3.read()).decode('utf-8')
+        plt.close()
+
+        # Return all three graphs as Base64 in the response
+        return jsonify({
+            'graphs': [base64_img1, base64_img2, base64_img3]
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        if 'cursor' in locals():
+            cursor.close()
+
+
+@app.route('/getIndMarks', methods=['POST'])
+def get_individual_marks():
+    data = request.json
+    table_name = data.get('studentTest')
+    rollno = data.get('studentRollNo')
+
+    try:
+        # Get column names from the table schema
+        cursor = mysql.connection.cursor()
+        cursor.execute(f"DESCRIBE {table_name}")
+        columns = [column[0] for column in cursor.fetchall()]
+        cursor.close()
+
+        print(columns)
+
+        # Fetch student details by roll number
+        cursor = mysql.connection.cursor()
+        query = f"SELECT * FROM {table_name} WHERE rollno = %s"
+        cursor.execute(query, (rollno,))
+        result1 = cursor.fetchone()
+        cursor.close()
+
+        print(result1)
+
+        # Calculate rank and total marks
+        cursor = mysql.connection.cursor()
+        query = f"""
+        SELECT rollno, total_marks, total_rank
+        FROM (
+            SELECT rollno, SUM(obtainedMarks) AS total_marks,
+                   RANK() OVER (ORDER BY SUM(obtainedMarks) DESC) AS total_rank
+            FROM {table_name}
+            GROUP BY rollno
+        ) AS ranked_results
+        WHERE rollno = %s;
+        """
+        cursor.execute(query, (rollno,))
+        result2 = cursor.fetchone()
+        cursor.close()
+
+        print(result2)
+
+        # If no results found
+        if not result1:
+            return jsonify({"message": f"No results found for rollno {rollno} in {table_name}"}), 404
+
+        # Map the result1 data with column names
+        results_data = dict(zip(columns, result1))
+        print(results_data)
+
+        # Add rank and total marks
+        if result2:
+            results_data["Rank"] = result2[2]
+
+
+        logger.info(f"Results fetched successfully for table: {table_name}")
+        print(results_data)
+
+        return jsonify({"message": "Results fetched successfully", "results": results_data}), 200
+
+    except Exception as e:
+        logger.error(f"Error fetching results: {e}")
+        return jsonify({"message": "Server Error"}), 500
+
+            
 if __name__ == '__main__':
     app.run(debug=True, port=int(os.getenv('PORT', 4060)))

@@ -6,272 +6,392 @@ import Layout from "../Components/Layout";
 import Popup from "../Components/Popup";
 import { BsWhatsapp } from "react-icons/bs";
 import { FaCloudUploadAlt } from "react-icons/fa";
+import axios from "axios";
 
 const Tportal = () => {
-  const [data, setdata] = useState();
-  const [Classdata, setClassdata] = useState();
-  const [Dropdowndata, setDropdowndata] = useState();
+  const [data, setdata] = useState(null);
+  const [Classdata, setClassdata] = useState([]);
+  const [Dropdowndata, setDropdowndata] = useState(null);
   const [visible, setvisible] = useState(false);
   const [visiblePopup, setvisiblePopup] = useState(false);
   const [visiblePopup1, setvisiblePopup1] = useState(false);
-  const [CurrClass, setCurrClass] = useState();
-  const [tests, settests] = useState();
-  const [testButtons, settestButtons] = useState();
-  const [Curr_test, setCurr_test] = useState();
-  const [testData, settestData] = useState();
-  const [FrontendTestData, setFrontendTestData] = useState();
+  const [CurrClass, setCurrClass] = useState(null);
+  const [tests, settests] = useState([]);
+  const [testButtons, settestButtons] = useState(null);
+  const [Curr_test, setCurr_test] = useState(null);
+  const [testData, settestData] = useState([]);
+  const [FrontendTestData, setFrontendTestData] = useState(null);
+  const [individualData, setIndividualData] = useState({});
+  const [error, setError] = useState(null);
+  const [indGraphs, setIndGraphs] = useState("");
+  const [indMarks, setIndMarks] = useState();
 
-  useEffect(() => {
-    if (
-      data &&
-      Classdata &&
-      Dropdowndata &&
-      CurrClass &&
-      tests &&
-      testButtons &&
-      Curr_test &&
-      testData &&
-      FrontendTestData
-    ) {
-      console.log(data);
-      console.log(Classdata);
-      console.log(Dropdowndata);
-      console.log(CurrClass);
-      console.log(tests);
-      console.log(testButtons);
-      console.log(Curr_test);
-      console.log(testData);
-      console.log(FrontendTestData);
-    }
-  }, []);
+  const indFields = [
+    "Roll No.",
+    "Name",
+    "Father Name",
+    "Mother Name",
+    "Father Mobile Number",
+    "Mother Mobile Number",
+    "Email",
+    "Username",
+  ];
+
+  // Fetch teacher data
   useEffect(() => {
     const fetchData = async () => {
-      const token = localStorage.getItem("token");
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No authentication token found");
+        }
 
-      const response = await fetch("http://localhost:5000/tdata", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+        const response = await fetch("http://localhost:5000/tdata", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-      const temp_data = await response.json();
-      setdata(temp_data);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const temp_data = await response.json();
+        setdata(temp_data);
+      } catch (error) {
+        setError(error.message);
+        console.error("Error fetching teacher data:", error);
+      }
     };
     fetchData();
   }, []);
+
+  // Fetch class data
   useEffect(() => {
     const fetchClassData = async () => {
-      const response = await fetch("http://localhost:5000/teacher_classes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: data.username,
-        }),
-      });
+      if (!data?.username) return;
 
-      const temp_data = await response.json();
       try {
-        if (
-          temp_data[0].classesHandled &&
-          temp_data[0].classesHandled !== null
-        ) {
-          setClassdata(temp_data[0].classesHandled.split(","));
-        }
-      } catch (err) {}
-    };
-    if (data) {
-      fetchClassData();
-    }
-  }, [data]);
-  useEffect(() => {
-    const handleDropdownData = () => {
-      if (Classdata) {
-        const temp_DropdownData = Classdata.map((item, index) => {
-          return (
-            <div
-              id={item}
-              className="w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
-              onClick={() => {
-                setvisible(false);
-                setCurrClass(item);
-              }}
-            >
-              className Assigned: {item}
-            </div>
-          );
-        });
-        setDropdowndata(temp_DropdownData);
-      }
-    };
-    handleDropdownData();
-  }, [Classdata]);
-  useEffect(() => {
-    const retrivetable = async () => {
-      if (data && data.role === "Principal") {
-        const response = await fetch("http://localhost:5000/AlltablesName", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        const temp_data = await response.json();
-        settests(temp_data);
-      }
-    };
-    retrivetable();
-  }, [data]);
-  useEffect(() => {
-    const handleClassTestname = async () => {
-      try {
-        let response;
-        if (data && data.role !== "Principal") {
-          response = await fetch("http://localhost:5000/tablesName", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              Classdetail: CurrClass,
-            }),
-          });
-          const temp_data = await response.json();
-          settests(temp_data);
-        }
-      } catch (err) {
-        console.error({ error: err.message });
-      }
-    };
-    if (CurrClass) {
-      handleClassTestname();
-    }
-  }, [CurrClass]);
-  useEffect(() => {
-    if (Array.isArray(tests)) {
-      const handletest = () => {
-        const temp_testButtons = tests.map((item, index) => {
-          return (
-            <div
-              className="p-4 rounded-xl flex flex-col items-center gap-3 border-2 border-gray-100 w-full md:w-[300px]
-          shadow-[5px_5px_0px_0px_rgba(109,40,217)]"
-            >
-              <h1 className="text-xl font-semibold capitalize">
-                {item.TABLE_NAME}
-              </h1>
-              <button
-                className="flex justify-center align-middle items-center
-         px-3 py-2 text-md font-medium rounded-md bg-violet-800 text-white 
-          hover:bg-violet-100 hover:text-violet-800"
-                onClick={() => {
-                  setCurr_test(item.TABLE_NAME);
-                  setvisiblePopup(true);
-                }}
-              >
-                View Results
-              </button>
-            </div>
-          );
-        });
-        settestButtons(temp_testButtons);
-      };
-      handletest();
-    } else {
-      settestButtons();
-      setCurr_test();
-    }
-  }, [tests]);
-  useEffect(() => {
-    const fetchtestData = async () => {
-      const response = await fetch("http://localhost:5000/tableAnalysis", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          testdetail: Curr_test,
-        }),
-      });
-      const temp_data = await response.json();
-      settestData(temp_data);
-    };
-    if (Curr_test) {
-      fetchtestData();
-      console.log(testData);
-    } else settestData();
-  }, [Curr_test]);
-  useEffect(() => {
-    if (Array.isArray(testData)) {
-      const handleTestData = () => {
-        const frontendTest = testData.map((item, index) => {
-          return (
-            <tr className="flex gap-8">
-              {Object.entries(item).map(([key, item], index) => {
-                return <td id={key}>{item}</td>;
-              })}
-            </tr>
-          );
-        });
-        setFrontendTestData(frontendTest);
-      };
-      handleTestData();
-    } else {
-      setFrontendTestData();
-    }
-  }, [testData]);
-
-  const rollno = useRef();
-
-  const handleIndPer = async (e) => {
-    e.preventDefault();
-
-    const rollnoValue = rollno.current.value;
-    console.log(rollnoValue, Curr_test);
-
-    if (!rollnoValue || !Curr_test) {
-      alert("Please provide all required inputs!");
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        "http://localhost:4060/getStudentPerformance",
-        {
+        const response = await fetch("http://localhost:5000/teacher_classes", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            rollno: rollnoValue,
-            Curr_test,
+            username: data.username,
           }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const temp_data = await response.json();
+        if (temp_data?.[0]?.classesHandled) {
+          setClassdata(temp_data[0].classesHandled.split(","));
+        } else {
+          setError("No classes found for this teacher.");
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error("Error fetching class data:", error);
+      }
+    };
+
+    if (data) {
+      fetchClassData();
+    }
+  }, [data]);
+
+  // Generate dropdown data
+  useEffect(() => {
+    if (!Classdata?.length) return;
+
+    const temp_DropdownData = Classdata.map((item, index) => (
+      <div
+        key={`class-${index}`}
+        id={item}
+        className="w-full p-2 pl-4 pr-4 hover:bg-violet-400 hover:text-white hover:cursor-pointer"
+        onClick={() => {
+          setvisible(false);
+          setCurrClass(item);
+        }}
+      >
+        Class Assigned: {item}
+      </div>
+    ));
+    setDropdowndata(temp_DropdownData);
+  }, [Classdata]);
+
+  // Fetch tests data
+  useEffect(() => {
+    const retriveTable = async () => {
+      try {
+        if (data?.role === "Principal") {
+          const response = await fetch("http://localhost:5000/AlltablesName", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const temp_data = await response.json();
+          settests(temp_data || []);
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error("Error fetching all tables:", error);
+      }
+    };
+
+    if (data) {
+      retriveTable();
+    }
+  }, [data]);
+
+  // Handle class test names
+  useEffect(() => {
+    const handleClassTestname = async () => {
+      if (!CurrClass || data?.role === "Principal") return;
+
+      try {
+        const response = await fetch("http://localhost:5000/tablesName", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            Classdetail: CurrClass,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const temp_data = await response.json();
+        settests(temp_data || []);
+      } catch (error) {
+        setError(error.message);
+        console.error("Error fetching class test names:", error);
+      }
+    };
+
+    if (CurrClass) {
+      handleClassTestname();
+    }
+  }, [CurrClass, data?.role]);
+
+  // Generate test buttons
+  useEffect(() => {
+    if (!Array.isArray(tests) || tests.length === 0) {
+      settestButtons([]);
+      return;
+    }
+
+    const temp_testButtons = tests.map((item, index) => (
+      <div
+        key={`test-${index}`}
+        className="p-4 rounded-xl flex flex-col items-center gap-3 border-2 border-gray-100 w-full md:w-[300px] shadow-[5px_5px_0px_0px_rgba(109,40,217)]"
+      >
+        <h1 className="text-xl font-semibold capitalize">{item.TABLE_NAME}</h1>
+        <button
+          className="flex justify-center align-middle items-center px-3 py-2 text-md font-medium rounded-md bg-violet-800 text-white hover:bg-violet-100 hover:text-violet-800"
+          onClick={() => {
+            setCurr_test(item.TABLE_NAME);
+            setvisiblePopup(true);
+          }}
+        >
+          View Results
+        </button>
+      </div>
+    ));
+    settestButtons(temp_testButtons);
+  }, [tests]);
+
+  // Fetch test data
+  useEffect(() => {
+    const fetchTestData = async () => {
+      if (!Curr_test) return;
+
+      try {
+        const response = await fetch("http://localhost:5000/tableAnalysis", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            testdetail: Curr_test,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const temp_data = await response.json();
+        settestData(temp_data || []);
+      } catch (error) {
+        setError(error.message);
+        console.error("Error fetching test data:", error);
+      }
+    };
+
+    if (Curr_test) {
+      fetchTestData();
+    }
+  }, [Curr_test]);
+
+  // Generate frontend test data
+  useEffect(() => {
+    if (!Array.isArray(testData) || testData.length === 0) {
+      setFrontendTestData([]);
+      return;
+    }
+
+    const frontendTest = testData.map((item, index) => (
+      <tr key={`row-${index}`} className="flex gap-8">
+        {Object.entries(item).map(([key, value], cellIndex) => (
+          <td key={`cell-${index}-${cellIndex}`} id={key}>
+            {value}
+          </td>
+        ))}
+      </tr>
+    ));
+    setFrontendTestData(frontendTest);
+  }, [testData]);
+
+  const rollno = useRef();
+
+  const rearrangeData = (data) => {
+    const fixedKeys = ["rollno", "name", "Rank", "totalMarks", "obtainedMarks"];
+
+    // Separate fixed keys and subjects
+    const fixedData = {};
+    const subjectData = {};
+
+    // Split the data into fixed keys and subjects
+    for (const [key, value] of Object.entries(data)) {
+      if (fixedKeys.includes(key)) {
+        fixedData[key] = value;
+      } else {
+        subjectData[key] = value;
+      }
+    }
+
+    // Rearrange the fixed data to the specified order
+    const orderedData = {};
+    fixedKeys.forEach((key) => {
+      if (fixedData[key] !== undefined) {
+        orderedData[key] = fixedData[key];
+      }
+    });
+
+    // console.log({ ...orderedData, ...subjectData });
+
+    // Merge fixed keys and subjects
+    return { ...orderedData, ...subjectData };
+  };
+
+  const fetchIndMarks = async () => {
+    try {
+      const rollnoValue = rollno.current.value;
+      const response = await axios.post("http://localhost:4060/getIndMarks", {
+        studentRollNo: rollnoValue,
+        studentTest: Curr_test,
+      });
+
+      if (response.status === 200) {
+        // Handle the response
+        const data = response.data.results;
+
+        // Check if the required fields are present
+        if (data.error) {
+          alert(data.error);
+        } else {
+          // Use the data returned from the backend
+          setIndMarks(rearrangeData(data)); // Assuming you set data to state like this
+          if (indMarks) {
+            console.log(indMarks);
+          }
+        }
+      } else {
+        // Handle non-200 status codes
+        alert("Error fetching data: " + response.status);
+      }
+    } catch (error) {
+      console.error("Error fetching individual marks:", error);
+      alert("Server failed to fetch individual marks");
+    }
+  };
+
+  const fetchIndAnalytics = async () => {
+    try {
+      console.log("Entered fetchIndAnalytics");
+
+      const rollnoValue = rollno.current.value;
+      if (!rollnoValue || !Curr_test) {
+        throw new Error("Missing required data");
+      }
+
+      const response = await axios.post(
+        "http://localhost:4060/getIndAnalytics",
+        {
+          studentRollNo: rollnoValue,
+          studentTest: Curr_test,
         }
       );
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error("Error:", errorData);
-        alert(errorData.error || "An error occurred");
-        return;
+      if (!response.data || !Array.isArray(response.data.graphs)) {
+        throw new Error("Invalid response format");
       }
 
-      // Convert the response to an image blob
-      const blob = await response.blob();
-      const imageURL = URL.createObjectURL(blob);
-
-      // Create an image element and set its source to the URL
-      const img = document.createElement("img");
-      img.src = imageURL;
-      img.alt = "Performance Chart";
-      img.className = "performance-chart"; // Add className for styling (optional)
-
-      // Append the image to a container (e.g., a div)
-      const imgContainer = document.getElementById("image-container");
-      imgContainer.innerHTML = ""; // Clear previous images
-      imgContainer.appendChild(img); // Append new image
+      setIndGraphs(response.data.graphs);
+      await fetchIndMarks(); // Wait for this to complete
     } catch (error) {
-      console.error("Error connecting to backend:", error);
-      alert("Failed to fetch the performance data.");
+      console.error("Error in fetchIndAnalytics:", error);
+      alert("Server failed to fetch analytics");
+      setIndGraphs([]);
     }
   };
+
+  const handleIndPer = async (e) => {
+    e.preventDefault();
+
+    const rollnoValue = rollno.current.value;
+    if (!rollnoValue || !Curr_test || !CurrClass) {
+      alert("Please fill all required fields");
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:4060/getStudentData",
+        {
+          studentId: rollnoValue,
+          studentClass: CurrClass,
+        }
+      );
+
+      // Wait for state to update
+      await setIndividualData(response.data);
+      // Only proceed if we have data
+      if (response.data) {
+        // Check response.data instead of individualData
+        await fetchIndAnalytics();
+      }
+    } catch (error) {
+      console.error("Error fetching student data:", error);
+      alert(error.response?.data?.message || "Server error occurred");
+    }
+  };
+
+  if (error) {
+    return <div className="text-red-500 p-4">Error: {error}</div>;
+  }
+
   return (
     <>
       <Layout>
@@ -337,28 +457,28 @@ const Tportal = () => {
                       <h1 className="font-semibold text-xl text-violet-800">
                         View Induvidual Performance
                       </h1>
-                      {/* <form
-                        action=""
-                        className="flex flex-col w-full max-w-sm"
-                        onSubmit={handleIndPer}
-                      > */}
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3">
-                        <input
-                          ref={rollno}
-                          type="text"
-                          name="rollno"
-                          id="rollno"
-                          placeholder="Roll No."
-                          className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                        <form onSubmit={handleIndPer}>
+                          <input
+                            ref={rollno}
+                            type="text"
+                            name="rollno"
+                            id="rollno"
+                            placeholder="Roll No."
+                            className="p-3 border border-gray-300 rounded-lg shadow-sm 
                             focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                        />
-                        <button
-                          onClick={() => setvisiblePopup1(true)}
-                          className=" bg-violet-800 text-white p-3 rounded-lg shadow hover:bg-violet-100 
+                            required
+                          />
+                          <button
+                            onClick={() => setvisiblePopup1(true)}
+                            className=" bg-violet-800 text-white p-3 rounded-lg shadow hover:bg-violet-100 
                         hover:text-violet-800"
-                        >
-                          View Performance
-                        </button>
+                            type="submit"
+                          >
+                            View Performance
+                          </button>
+                        </form>
                       </div>
                       {/* </form> */}
                     </div>
@@ -390,101 +510,92 @@ const Tportal = () => {
             <Popup
               visible={visiblePopup1}
               setvisible={setvisiblePopup1}
-              title={"Induvidual Performance"}
+              title={`Induvidual Performance: ${Curr_test}`}
             >
               <div className="w-full bg-gray-50 border border-gray-100 rounded-xl m-2 flex flex-col p-3">
                 <div className="w-full overflow-x-auto border border-gray-100">
                   <table className="w-[500px] border-collapse">
                     <thead>
-                      <tr className="bg-violet-800 ">
-                        <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                      <tr className="bg-violet-800">
+                        <th className="px-4 py-2 border-gray-300 text-left text-sm font-medium text-white">
                           Field
                         </th>
-                        <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
+                        <th className="px-4 py-2 border-gray-300 text-left text-sm font-medium text-white">
                           Details
                         </th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                          Roll No.
-                        </td>
-                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                          Fill here
-                        </td>
-                      </tr>
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                          Name:
-                        </td>
-                        <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                          Fill here
-                        </td>
-                      </tr>
+                      {indFields.map((field, index) => (
+                        <tr key={index} className="hover:bg-gray-50">
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            {field}
+                          </td>
+                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
+                            {individualData[index]}
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
-                <div
-                  className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2
-                    gap-3 p-3 py-10"
-                >
-                  <div
-                    id="image-container"
-                    className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
-                  ></div>
-                  <div
-                    id="image-container"
-                    className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
-                  ></div>
-                  <div
-                    id="image-container"
-                    className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
-                  ></div>
+                <div className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-3 p-3 py-10">
+                  {indGraphs.length > 0 ? (
+                    indGraphs.map((graph, index) => (
+                      <div
+                        key={index}
+                        className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center"
+                      >
+                        <img
+                          src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
+                          alt={`Graph ${index + 1}`}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <div className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center col-span-full">
+                      <p className="text-gray-500">No graphs to display</p>
+                    </div>
+                  )}
                 </div>
                 <div
                   className="w-full   border border-gray-100 flex flex-col items-center 
                 justify-center gap-3"
                 >
                   <div className="w-full md:w-[500px] overflow-x-auto">
-                    <table className="w-[500px] border-collapse">
-                      <thead>
-                        <tr className="bg-violet-800 ">
-                          <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
-                            Field
-                          </th>
-                          <th className="px-4 py-2  border-gray-300 text-left text-sm font-medium text-white">
-                            Details
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr className="hover:bg-gray-50">
-                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                            Roll No.
-                          </td>
-                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                            Fill here
-                          </td>
-                        </tr>
-                        <tr className="hover:bg-gray-50">
-                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                            Name:
-                          </td>
-                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                            Fill here
-                          </td>
-                        </tr>
-                        <tr className="hover:bg-gray-50">
-                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                            Marks:
-                          </td>
-                          <td className="px-4 py-2 border border-gray-300 text-sm text-gray-700">
-                            Fill here
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    {indMarks &&
+                    typeof indMarks === "object" &&
+                    Object.keys(indMarks).length > 0 ? (
+                      <table className="min-w-full table-auto">
+                        <thead>
+                          <tr className="bg-gray-200">
+                            <th className="px-4 py-2 text-left">Field</th>
+                            <th className="px-4 py-2 text-left">Details</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Object.entries(indMarks).map(
+                            ([key, value], index) => {
+                              return (
+                                <>
+                                  {key !== "email" && key !== "fathermno" && (
+                                    <tr key={index}>
+                                      <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
+                                        {key.replace(/([A-Z])/g, " $1")}:
+                                      </td>
+                                      <td className="px-4 py-2">{value}</td>
+                                    </tr>
+                                  )}
+                                </>
+                              );
+                            }
+                          )}
+                        </tbody>
+                      </table>
+                    ) : (
+                      <p className="text-gray-700">No result data available.</p>
+                    )}
                   </div>
                   <div className="w-full md:w-[700px] p-3 border border-gray-100 flex flex-col gap-3">
                     <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
