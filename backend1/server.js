@@ -613,9 +613,7 @@ app.post("/upload-marks", (req, res) => {
   const tableName = `exam_${EXAM}_${CLASS}${SECTION}`;
 
   // Generate the columns for each subject dynamically based on the subject names
-  const subjectColumns = SUBJECTS.map((subject) => `${subject} INT`).join(
-    ", "
-  );
+  const subjectColumns = SUBJECTS.map((subject) => `${subject} INT`).join(", ");
 
   // Create the table query
   const createTableQuery = `
@@ -777,7 +775,7 @@ app.post("/studentsData", (req, res) => {
 
   try {
     connection.query(
-      `SELECT rollno, name,email, fathername, mothername, fathermno, mothermno,DOB  FROM ??`,
+      `SELECT rollno, name,email, fathername, mothername, fathermno, mothermno,DOB,id,password  FROM ??`,
       [`${classSection}_students`],
       (err, results) => {
         if (err) {
@@ -785,6 +783,7 @@ app.post("/studentsData", (req, res) => {
             // Create the table if it doesn't exist
             connection.query(
               `CREATE TABLE ?? (
+                id int unique not null, 
                 rollno INT PRIMARY KEY,
                 name VARCHAR(255) not null CHECK (name != ''),
                 email VARCHAR(255),
@@ -857,6 +856,21 @@ const dateFormat = (date) => {
   localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset()); // Adjust to UTC+0
   return localDate.toISOString().split("T")[0]; // Return date portion only
 };
+const assignSequentialIDs = (data) => {
+  // Extract existing IDs and find the maximum
+  const existingIDs = data.filter((item) => item.id).map((item) => item.id);
+  const maxID = Math.max(...existingIDs, 1); // Default to 0 if no IDs are found
+
+  let nextID = maxID + 1; // Start assigning IDs from the next available number
+
+  return data.map((item) => {
+    if (!item.id) {
+      // Assign a new ID to rows without an existing ID
+      return { ...item, id: nextID++ };
+    }
+    return item; // Retain rows with existing IDs
+  });
+};
 app.post("/updateStudentsData", (req, res) => {
   const { classSection, data } = req.body; // Receive the data
 
@@ -872,11 +886,12 @@ app.post("/updateStudentsData", (req, res) => {
         }
 
         console.log("Deleted rows:", deleteResults.affectedRows);
-
+        const updatedData = assignSequentialIDs(data);
         // Insert new rows sequentially after clearing the table
-        const insertPromises = data.map((item) => {
+        const insertPromises = updatedData.map((item) => {
           return new Promise(async (resolve, reject) => {
             const values = [
+              item.id,
               item.rollno,
               item.name,
               dateFormat(item.DOB),
@@ -887,14 +902,20 @@ app.post("/updateStudentsData", (req, res) => {
               item.mothermno,
               `${classSection}_${item.rollno}`, // Username
             ];
-            const hashedPassword = await bcrypt.hash(
-              `password_${dateFormat(item.DOB)}`,
-              10
-            ); // Default password
+            let password;
+            if (item.password) {
+              password = item.password;
+            } else {
+              password = await bcrypt.hash(
+                `password_${dateFormat(item.DOB)}`,
+                10
+              );
+            } // Default password
+            console.log(`${item.password} ${password}`);
             connection.query(
-              `INSERT INTO ?? (rollno, name,DOB, email, fathername, mothername, fathermno, mothermno, username, password) 
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)`,
-              [`${classSection}_students`, ...values, hashedPassword],
+              `INSERT INTO ?? (id,rollno, name,DOB, email, fathername, mothername, fathermno, mothermno, username, password) 
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)`,
+              [`${classSection}_students`, ...values, password],
               (err1, insertResults) => {
                 if (err1) {
                   console.error("Error inserting row:", err1);
@@ -925,9 +946,9 @@ app.post("/updateStudentsData", (req, res) => {
   }
 });
 app.post("/resetStudentPassword/", async (req, res) => {
-  const { rollno, classSection } = req.body;
+  const { rollno, id, classSection } = req.body;
 
-  if (!rollno || !classSection) {
+  if (!id || !classSection) {
     return res
       .status(400)
       .send({ message: "Roll number or class section is not valid" });
@@ -941,10 +962,8 @@ app.post("/resetStudentPassword/", async (req, res) => {
     const tableName = `${classSection}_students`;
 
     connection.query(
-      `UPDATE ${connection.escapeId(
-        tableName
-      )} SET password = ? WHERE rollno = ?`,
-      [hashedPassword, rollno],
+      `UPDATE ${connection.escapeId(tableName)} SET password = ? WHERE id = ?`,
+      [hashedPassword, id],
       (err, results) => {
         if (err) {
           console.error("Error updating password:", err);
@@ -958,7 +977,7 @@ app.post("/resetStudentPassword/", async (req, res) => {
           });
         } else {
           res.status(404).send({
-            message: "Roll number not found in the specified class section.",
+            message: "Id not found in the specified class section.",
           });
         }
       }
