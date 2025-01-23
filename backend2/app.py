@@ -254,7 +254,6 @@ def get_student_data():
         return jsonify({"error": "Server error"}), 500
 
 
-
 @app.route('/getIndAnalytics', methods=['POST'])
 def get_marks():
     data = request.json
@@ -279,15 +278,18 @@ def get_marks():
         subject_names = [col[0] for col in columns[7:]]
         marks = list(result[7:])
 
+        # Set global font properties for bold text
+        plt.rc('font', size=14, weight='bold')  # Increase font size and set bold
+
         # 1. First Graph: Student's Marks vs Subjects
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(12, 8))  # Larger figure size
         plt.bar(subject_names, marks, color='blue')
-        plt.xlabel('Subjects')
-        plt.ylabel('Marks')
-        plt.title('Marks vs Subjects')
+        plt.xlabel('Subjects', fontsize=20, fontweight='bold')  # Bold x-axis label
+        plt.ylabel('Marks', fontsize=20, fontweight='bold')  # Bold y-axis label
+        plt.title('Marks vs Subjects', fontsize=25, fontweight='bold')  # Bold title
+        plt.xticks(rotation=45, fontsize=20, fontweight='bold')  # Rotate x-ticks for clarity
         plt.tight_layout()
 
-        # Save plot to a base64-encoded string
         img1 = io.BytesIO()
         plt.savefig(img1, format='png')
         img1.seek(0)
@@ -295,25 +297,21 @@ def get_marks():
         plt.close()
 
         # 2. Second Graph: Student vs Class Average
-        # Get the class average for each subject
         class_avg_query = f"SELECT {', '.join([col[0] for col in columns[7:]])} FROM {table_name}"
         cursor.execute(class_avg_query)
         class_data = cursor.fetchall()
-
-        # Calculate the class averages
         class_averages = [sum(col) / len(class_data) for col in zip(*class_data)]
 
-        # Generate the double bar graph
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(12, 8))
         bar_width = 0.35
         x = range(len(subject_names))
         plt.bar(x, marks, width=bar_width, color='blue', label='Student Marks')
         plt.bar([p + bar_width for p in x], class_averages, width=bar_width, color='orange', label='Class Average')
-        plt.xlabel('Subjects')
-        plt.ylabel('Marks')
-        plt.title('Student vs Class Average')
-        plt.xticks([p + bar_width / 2 for p in x], subject_names)
-        plt.legend()
+        plt.xlabel('Subjects', fontsize=20, fontweight='bold')
+        plt.ylabel('Marks', fontsize=20, fontweight='bold')
+        plt.title('Student vs Class Average', fontsize=25, fontweight='bold')
+        plt.xticks([p + bar_width / 2 for p in x], subject_names, rotation=45, fontsize=25, fontweight='bold')
+        plt.legend(fontsize=25)
         plt.tight_layout()
 
         img2 = io.BytesIO()
@@ -322,24 +320,20 @@ def get_marks():
         base64_img2 = base64.b64encode(img2.read()).decode('utf-8')
         plt.close()
 
-
-        # 3 graph
+        # 3. Third Graph: Student Marks vs Highest Marks in Class
         highest_marks_query = f"SELECT {', '.join([col[0] for col in columns[7:]])} FROM {table_name}"
         cursor.execute(highest_marks_query)
         class_data = cursor.fetchall()
-
-        # Get the highest marks for each subject
         highest_marks = [max(col) for col in zip(*class_data)]
 
-        # Generate the double bar graph
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(12, 8))
         plt.bar(x, marks, width=bar_width, color='blue', label='Student Marks')
         plt.bar([p + bar_width for p in x], highest_marks, width=bar_width, color='red', label='Highest Marks in Class')
-        plt.xlabel('Subjects')
-        plt.ylabel('Marks')
-        plt.title('Student Marks vs Highest Marks in Class')
-        plt.xticks([p + bar_width / 2 for p in x], subject_names)
-        plt.legend()
+        plt.xlabel('Subjects', fontsize=20, fontweight='bold')
+        plt.ylabel('Marks', fontsize=20, fontweight='bold')
+        plt.title('Student Marks vs Highest Marks in Class', fontsize=25, fontweight='bold')
+        plt.xticks([p + bar_width / 2 for p in x], subject_names, rotation=45, fontsize=20, fontweight='bold')
+        plt.legend(fontsize=20)
         plt.tight_layout()
 
         img3 = io.BytesIO()
@@ -358,6 +352,7 @@ def get_marks():
     finally:
         if 'cursor' in locals():
             cursor.close()
+
 
 
 @app.route('/getIndMarks', methods=['POST'])

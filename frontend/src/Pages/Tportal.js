@@ -25,6 +25,16 @@ const Tportal = () => {
   const [error, setError] = useState(null);
   const [indGraphs, setIndGraphs] = useState("");
   const [indMarks, setIndMarks] = useState();
+  const [contactIndNumber, setContactIndNumber] = useState();
+
+  const TEACHER_EMAIL = useRef();
+  const TEACHER_MESSAGE = useRef();
+
+  useEffect(() => {
+    if (individualData) {
+      setContactIndNumber([individualData[4], individualData[5]]);
+    }
+  }, [individualData]);
 
   const indFields = [
     "Roll No.",
@@ -63,6 +73,17 @@ const Tportal = () => {
     };
     fetchData();
   }, []);
+
+  // useEffect(() => {
+  //   if (data) {
+  //     const TEACHER = data.ct_name;
+  //     const ROLE = data.role;
+  //     const USERNAME = data.username;
+  //     if (ROLE == "ClassTeacher") {
+  //       const CLASS = data.classSection;
+  //     }
+  //   }
+  // }, [data]);
 
   // Fetch class data
   useEffect(() => {
@@ -392,6 +413,54 @@ const Tportal = () => {
     return <div className="text-red-500 p-4">Error: {error}</div>;
   }
 
+  const handleReview = (e) => {
+    e.preventDefault();
+
+    if (!TEACHER_EMAIL.current || !TEACHER_MESSAGE.current) {
+      console.error("Refs are not assigned correctly.");
+      return;
+    }
+
+    const teacherEmail = TEACHER_EMAIL.current.value.trim();
+    const teacherMessage = TEACHER_MESSAGE.current.value.trim();
+
+    if (!teacherEmail || !teacherMessage) {
+      console.error("Email or message cannot be empty.");
+      return;
+    }
+
+    const TEACHER = data?.ct_name || "Unknown Teacher";
+    const SUBJECT = `A Message from your ward's ${
+      data?.role || "Unknown Role"
+    }`;
+    const toEmail = individualData[6];
+
+    // Call backend API to send the email
+    fetch("http://localhost:5000/sendMsgToParent", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        teacherEmail: toEmail,
+        teacherMessage: teacherMessage,
+        subject: SUBJECT,
+      }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.message) {
+          alert("Email sent successfully!");
+        } else {
+          alert("Failed to send email");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("Error sending email");
+      });
+  };
+
   return (
     <>
       <Layout>
@@ -544,7 +613,7 @@ const Tportal = () => {
                     indGraphs.map((graph, index) => (
                       <div
                         key={index}
-                        className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center"
+                        className="mt-6 rounded-xl h-[40vh] flex items-center justify-center"
                       >
                         <img
                           src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
@@ -597,46 +666,98 @@ const Tportal = () => {
                       <p className="text-gray-700">No result data available.</p>
                     )}
                   </div>
+
                   <div className="w-full md:w-[700px] p-3 border border-gray-100 flex flex-col gap-3">
-                    <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        placeholder="Name"
-                        className="p-3 border border-gray-300 rounded-lg shadow-sm 
-                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Email"
-                        className="p-3 border border-gray-300 rounded-lg shadow-sm 
-                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                      />
-                    </div>
-                    <div className="w-full grid grid-cols-1 gap-3">
-                      <textarea
-                        className="p-3 border border-gray-300 rounded-lg shadow-sm 
-                            focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500
-                            h-[20vh]"
-                        placeholder="Message"
-                      />
+                    <form
+                      onSubmit={handleReview}
+                      className="gap-3 flex flex-col "
+                    >
+                      <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Name"
+                          value={data.ct_name}
+                          className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                    focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                        />
+                        <input
+                          type="email"
+                          ref={TEACHER_EMAIL}
+                          required
+                          placeholder="Email"
+                          className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                    focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                        />
+                      </div>
+                      <div className="w-full grid grid-cols-1 gap-3">
+                        <input
+                          type="text"
+                          value={`A Message from your wards ${data.role}`}
+                          required
+                          placeholder="Subject"
+                          className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                    focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                        />
+                      </div>
+                      <div className="w-full grid grid-cols-1 gap-3">
+                        <textarea
+                          ref={TEACHER_MESSAGE}
+                          required
+                          className="p-3 border border-gray-300 rounded-lg shadow-sm 
+                    focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500
+                    h-[20vh]"
+                          placeholder="Message"
+                        />
+                      </div>
                       <div className="flex flex-col gap-3 justify-center align-middle items-center">
                         <button
+                          type="submit"
                           className="flex justify-center align-middle items-center
-         p-3 px-5 text-md font-medium rounded-md bg-violet-800 gap-1 text-white 
-          hover:bg-violet-100 hover:text-violet-800"
+                   p-3 px-5 text-md font-medium rounded-md bg-violet-800 gap-1 text-white 
+                   hover:bg-violet-100 hover:text-violet-800"
                         >
                           <FaCloudUploadAlt />
                           Submit
                         </button>
-                        <button
-                          className="flex justify-center align-middle items-center
-         p-3 px-5 text-md font-medium rounded-md bg-green-400 gap-1 text-white 
-          hover:bg-green-100 hover:text-green-400 mr-auto"
-                        >
-                          <BsWhatsapp />
-                          Whatsapp
-                        </button>
                       </div>
+                    </form>
+
+                    {/* <button
+                      className="flex justify-center align-middle items-center
+               p-3 px-5 text-md font-medium rounded-md bg-green-400 gap-1 text-white 
+               hover:bg-green-100 hover:text-green-400 mr-auto"
+                    >
+                      <BsWhatsapp />
+                      Whatsapp
+                    </button> */}
+                    <div className="flex flex-row gap-4">
+                      {/* WhatsApp Buttons */}
+                      {contactIndNumber.map((number, index) => (
+                        <button
+                          key={index}
+                          className="flex justify-center items-center p-3 px-5 text-md font-medium rounded-md bg-green-400 gap-1 text-white hover:bg-green-100 hover:text-green-400"
+                        >
+                          <a
+                            href={`https://wa.me/${number}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <BsWhatsapp />
+                            WhatsApp
+                          </a>
+                        </button>
+                      ))}
+
+                      {/* Call Buttons */}
+                      {contactIndNumber.map((number, index) => (
+                        <button
+                          key={index}
+                          className="flex justify-center items-center p-3 px-5 text-md font-medium rounded-md bg-blue-400 gap-1 text-white hover:bg-blue-100 hover:text-blue-400"
+                        >
+                          <a href={`tel:${number}`}>Call</a>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>

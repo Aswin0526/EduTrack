@@ -10,6 +10,7 @@ const crypto = require("crypto");
 const ExcelJS = require("exceljs");
 const path = require("path");
 const fs = require("fs");
+const nodemailer = require("nodemailer");
 
 env.config();
 
@@ -613,9 +614,7 @@ app.post("/upload-marks", (req, res) => {
   const tableName = `exam_${EXAM}_${CLASS}${SECTION}`;
 
   // Generate the columns for each subject dynamically based on the subject names
-  const subjectColumns = SUBJECTS.map((subject) => `${subject} INT`).join(
-    ", "
-  );
+  const subjectColumns = SUBJECTS.map((subject) => `${subject} INT`).join(", ");
 
   // Create the table query
   const createTableQuery = `
@@ -967,6 +966,42 @@ app.post("/resetStudentPassword/", async (req, res) => {
     console.error("Error hashing password:", err);
     res.status(500).send({ message: "Internal server error." });
   }
+});
+
+const transporter = nodemailer.createTransport({
+  service: "gmail", // Use your email service here (Gmail, Outlook, etc.)
+  auth: {
+    user: "sec23cs156@sairamtap.edu.in", // Your email
+    pass: "nyfbtetmyokqnblf", // Your email password (or app password for Gmail)
+  },
+});
+
+const sendEmail = (toEmail, subject, message) => {
+  const mailOptions = {
+    from: "sec23cs156@sairamtap.edu.in", // Your email address
+    to: "aswin0526as@gmail.com", // Recipient email address
+    subject: subject, // Subject of the email
+    text: message, // Email message body
+  };
+
+  return transporter.sendMail(mailOptions);
+};
+
+app.post("/sendMsgToParent", (req, res) => {
+  const { teacherEmail, teacherMessage, subject } = req.body;
+
+  if (!teacherEmail || !teacherMessage) {
+    return res.status(400).json({ error: "Email and message are required" });
+  }
+
+  sendEmail(teacherEmail, subject, teacherMessage)
+    .then(() => {
+      res.json({ message: "Email sent successfully!" });
+    })
+    .catch((error) => {
+      console.error("Error sending email:", error);
+      res.status(500).json({ error: "Failed to send email" });
+    });
 });
 
 app.listen(process.env.PORT, () => {
