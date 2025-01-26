@@ -11,6 +11,12 @@ import matplotlib.pyplot as plt
 matplotlib.use('Agg') 
 import base64
 import io
+import pandas as pd
+from ydata_profiling import ProfileReport
+import sweetviz as sv
+import numpy as np
+import plotly.graph_objects as go
+import plotly.express as px
 
 load_dotenv()
 
@@ -252,6 +258,165 @@ def get_student_data():
     except Exception as e:
         print("Error:", e)
         return jsonify({"error": "Server error"}), 500
+
+def plot_to_base64():
+    """Converts the current plot to a base64-encoded string."""
+    img = io.BytesIO()
+    plt.savefig(img, format='png', bbox_inches='tight')
+    img.seek(0)
+    base64_img = base64.b64encode(img.read()).decode('utf-8')
+    plt.close()
+    return base64_img
+
+@app.route('/eda', methods=['POST'])
+def eda():
+    print("Visualization Route Called")
+    try:
+        # Fetch the Curr_test value from the request
+        data = request.get_json()
+        Curr_test = data.get('Curr_test')
+
+        if not Curr_test:
+            return jsonify({"error": "Curr_test is required"}), 400
+
+        # Fetch the column names dynamically
+        cursor = mysql.connection.cursor()
+        cursor.execute(f"SHOW COLUMNS FROM {Curr_test}")
+        columns = [row[0] for row in cursor.fetchall()]
+
+        if len(columns) < 8:
+            return jsonify({"error": "The table does not have enough columns"}), 400
+
+        # Slice to get the subject columns (from 8th column onward)
+        subject_columns = columns[7:]  # From the 8th column to the end
+
+        # Initialize the graphs array
+        graphs = []
+
+        # 1. Number of Failures vs Subjects
+        failures = []
+        for subject in subject_columns:
+            fail_query = f"SELECT COUNT(*) FROM {Curr_test} WHERE `{subject}` < PassMarks"
+            cursor.execute(fail_query)
+            fail_count = cursor.fetchone()[0]
+            failures.append(fail_count)
+
+        plt.figure(figsize=(10, 6))
+        plt.bar(subject_columns, failures, color='salmon')
+        plt.xlabel('Subjects', fontsize=12)
+        plt.ylabel('Number of Failures', fontsize=12)
+        plt.title('Number of Failures vs Subjects', fontsize=14)
+        plt.xticks(rotation=45)
+        img1 = io.BytesIO()
+        plt.savefig(img1, format='png')
+        img1.seek(0)
+        graphs.append(base64.b64encode(img1.read()).decode('utf-8'))
+        plt.close()
+
+        # 2. Average Marks per Subject
+        subject_avg_query = f"SELECT {', '.join(subject_columns)} FROM {Curr_test}"
+        df_subjects = pd.read_sql(subject_avg_query, mysql.connection)
+        subject_avg = df_subjects.mean()
+
+        plt.figure(figsize=(10, 6))
+        subject_avg.plot(kind='bar', color=np.random.rand(len(subject_avg), 3))  # Random colors for each bar
+        plt.xlabel('Subjects', fontsize=12)
+        plt.ylabel('Average Marks', fontsize=12)
+        plt.title('Average Marks per Subject', fontsize=14)
+        img2 = io.BytesIO()
+        plt.savefig(img2, format='png')
+        img2.seek(0)
+        graphs.append(base64.b64encode(img2.read()).decode('utf-8'))
+        plt.close()
+
+        # 3. Box Plot: Distribution of Marks per Subject
+        plt.figure(figsize=(10, 6))
+        df_subjects.boxplot()
+        plt.title('Distribution of Marks per Subject', fontsize=14)
+        plt.ylabel('Marks', fontsize=12)
+        img3 = io.BytesIO()
+        plt.savefig(img3, format='png')
+        img3.seek(0)
+        graphs.append(base64.b64encode(img3.read()).decode('utf-8'))
+        plt.close()
+
+        # 4. Heatmap of Marks Correlation
+        corr = df_subjects.corr()
+        plt.figure(figsize=(10, 6))
+        plt.imshow(corr, cmap='coolwarm', interpolation='none')
+        plt.colorbar()
+        plt.xticks(range(len(corr.columns)), corr.columns, rotation=45)
+        plt.yticks(range(len(corr.columns)), corr.columns)
+        plt.title('Correlation Heatmap', fontsize=14)
+        img4 = io.BytesIO()
+        plt.savefig(img4, format='png')
+        img4.seek(0)
+        graphs.append(base64.b64encode(img4.read()).decode('utf-8'))
+        plt.close()
+
+        parts = Curr_test.split('_')
+        print(parts)
+        if len(parts) < 3:
+            return jsonify({"error": "Invalid Curr_test format. Expected format: exam_<exam_name>_<class_section>"}), 400
+
+        exam_name = parts[1]  # Middle part of the table name (e.g., "midterm1")
+        class_section = parts[2]  # Last part (e.g., "12a")
+
+        print(exam_name,class_section)
+
+        # Find tables matching the current class section
+        cursor = mysql.connection.cursor()
+        like_pattern = f"exam_%_{class_section}"
+        cursor.execute(f"SHOW TABLES LIKE '{like_pattern}'")
+        matching_tables = [row[0] for row in cursor.fetchall()]
+        print(matching_tables)
+
+        if not matching_tables:
+            return jsonify({"error": f"No tables found for class section '{class_section}'"}), 404
+
+        # Prepare data for the line graph
+        exam_names = []
+        class_averages = []
+
+        for table in matching_tables:
+            # Extract exam_name dynamically from the table name
+            table_parts = table.split('_')
+            if len(table_parts) >= 3:
+                current_exam_name = table_parts[1]
+                exam_names.append(current_exam_name)
+
+                # Calculate the class average
+                cursor.execute(f"SELECT AVG(obtainedMarks) FROM {table}")
+                class_average = cursor.fetchone()[0] or 0  # Handle NULL values
+                class_averages.append(class_average)
+
+        print(exam_names,class_averages)
+
+        # Plot the line graph: Class Average Scores vs Exam Names
+        plt.figure(figsize=(10, 6))
+        plt.plot(exam_names, class_averages, marker='o', linestyle='-', color='blue', label='Class Average')
+        plt.xlabel('Exam Names', fontsize=12)
+        plt.ylabel('Class Average Score', fontsize=12)
+        plt.title(f'Class Average Scores for {class_section}', fontsize=14)
+        plt.xticks(rotation=45)
+        plt.legend()
+
+        # Save the graph to a buffer and encode it in Base64
+        img5 = io.BytesIO()
+        plt.savefig(img5, format='png')
+        img5.seek(0)
+        graphs.append(base64.b64encode(img5.read()).decode('utf-8'))
+        plt.close()
+
+        
+        # Return the visualizations
+        return jsonify({
+            "graphs": graphs
+        }), 200
+
+    except Exception as e:
+        print("Error:", e)
+        return jsonify({"error": "Server error", "details": str(e)}), 500
 
 
 @app.route('/getIndAnalytics', methods=['POST'])

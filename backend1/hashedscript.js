@@ -19,24 +19,34 @@ connection.connect((err) => {
 
   // Fetch all users with plaintext passwords
   connection.query(
-    "SELECT username, password FROM 10A_students",
+    "SELECT username, password FROM teachers",
     async (err, users) => {
       if (err) throw err;
 
       for (const user of users) {
-        const hashedPassword = await bcrypt.hash(user.password, 10); // Hash the plaintext password
-        connection.query(
-          "UPDATE 10A_students SET password = ? WHERE username = ?",
-          [hashedPassword, user.username],
-          (err) => {
-            if (err) throw err;
-            console.log(
-              `Password for user ID ${user.username} hashed successfully!`
-            );
-          }
-        );
+        const password = user.password;
+
+        // Check if the password is already hashed
+        const isHashed =
+          password.startsWith("$2a$") || password.startsWith("$2b$");
+
+        if (!isHashed) {
+          const hashedPassword = await bcrypt.hash(password, 10); // Hash the plaintext password
+          connection.query(
+            "UPDATE teachers SET password = ? WHERE username = ?",
+            [hashedPassword, user.username],
+            (err) => {
+              if (err) throw err;
+              console.log(
+                `Password for user ${user.username} hashed successfully!`
+              );
+            }
+          );
+        } else {
+          console.log(`Password for user ${user.username} is already hashed.`);
+        }
       }
-      console.log("All passwords have been hashed!");
+      console.log("Password hashing process completed!");
       connection.end();
     }
   );

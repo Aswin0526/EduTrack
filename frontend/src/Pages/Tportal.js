@@ -108,9 +108,10 @@ const Tportal = () => {
         const temp_data = await response.json();
         if (temp_data?.[0]?.classesHandled) {
           setClassdata(temp_data[0].classesHandled.split(","));
-        } else {
-          setError("No classes found for this teacher.");
         }
+        // } else {
+        //   setError("No classes found for this teacher.");
+        // }
       } catch (error) {
         setError(error.message);
         console.error("Error fetching class data:", error);
@@ -154,9 +155,9 @@ const Tportal = () => {
             },
           });
 
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+          // if (!response.ok) {
+          //   throw new Error(`HTTP error! status: ${response.status}`);
+          // }
 
           const temp_data = await response.json();
           settests(temp_data || []);
@@ -188,9 +189,9 @@ const Tportal = () => {
           }),
         });
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
+        // if (!response.ok) {
+        //   throw new Error(`HTTP error! status: ${response.status}`);
+        // }
 
         const temp_data = await response.json();
         settests(temp_data || []);
@@ -248,9 +249,9 @@ const Tportal = () => {
           }),
         });
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
+        // if (!response.ok) {
+        //   throw new Error(`HTTP error! status: ${response.status}`);
+        // }
 
         const temp_data = await response.json();
         settestData(temp_data || []);
@@ -262,6 +263,73 @@ const Tportal = () => {
 
     if (Curr_test) {
       fetchTestData();
+    }
+  }, [Curr_test]);
+
+  const [Report, setReport] = useState([]);
+
+  useEffect(() => {
+    const fetchReports = async () => {
+      try {
+        const response = await axios.post("http://127.0.0.1:4060/eda", {
+          Curr_test,
+        });
+        // console.log(response.data);
+        setReport(response.data.graphs);
+      } catch (err) {
+        console.error("Error fetching reports:", err);
+      }
+    };
+
+    if (Curr_test) {
+      fetchReports();
+    }
+  }, [Curr_test]);
+
+  const [failedList, setFailedList] = useState([]);
+
+  useEffect(() => {
+    const fetchFailedList = async () => {
+      try {
+        const response = await axios.post(
+          "http://127.0.0.1:5000/sendFailedStudents",
+          {
+            tableName: Curr_test,
+          }
+        );
+        console.log(response.data);
+        setFailedList(response.data);
+      } catch (err) {
+        alert("Server failed to retrive failed students list");
+      }
+    };
+
+    if (Curr_test) {
+      fetchFailedList();
+    }
+  }, [Curr_test]);
+
+  const [top5List, setTop5List] = useState([]);
+
+  useEffect(() => {
+    const fetchTop5List = async () => {
+      try {
+        console.log("hi");
+        const response = await axios.post(
+          "http://127.0.0.1:5000/sendTop5List",
+          {
+            tableName: Curr_test,
+          }
+        );
+        console.log(response.data);
+        setTop5List(response.data);
+      } catch (err) {
+        alert("Server failed to retrive failed students list");
+      }
+    };
+
+    if (Curr_test) {
+      fetchTop5List();
     }
   }, [Curr_test]);
 
@@ -551,7 +619,7 @@ const Tportal = () => {
                       </div>
                       {/* </form> */}
                     </div>
-                    <div
+                    {/* <div
                       className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2
                     gap-3 p-3 py-10 w-full"
                     >
@@ -567,6 +635,156 @@ const Tportal = () => {
                         id="image-container"
                         className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh]"
                       ></div>
+                    </div> */}
+
+                    <div className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-3 p-3 py-10">
+                      {Report.length > 0 ? (
+                        Report.map((graph, index) => (
+                          <div
+                            key={index}
+                            className="mt-6 rounded-xl h-[40vh] flex items-center justify-center"
+                          >
+                            <img
+                              src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
+                              alt={`Graph ${index + 1}`}
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </div>
+                        ))
+                      ) : (
+                        <div className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center col-span-full">
+                          <p className="text-gray-500">No graphs to display</p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-8">
+                      <h1 className="text-3xl font-bold text-center mb-8 text-violet-600">
+                        Top 5 Performers
+                      </h1>
+
+                      <div className="flex flex-wrap justify-center gap-8">
+                        {Object.entries(top5List).map(
+                          ([subject, students], index) => (
+                            <div
+                              key={index}
+                              className="w-full lg:w-1/2 bg-white shadow-md rounded-lg overflow-hidden"
+                            >
+                              <div className="p-4 bg-violet-600 text-white font-semibold text-lg text-center">
+                                {subject.toLowerCase() == "obtainedmarks"
+                                  ? "OVERALL TOP 5"
+                                  : subject.toUpperCase()}
+                              </div>
+                              <div className="overflow-x-auto overflow-y-auto max-h-80">
+                                {students.length > 0 ? (
+                                  <table className="w-full text-left border-collapse">
+                                    <thead>
+                                      <tr>
+                                        <th className="border-b p-2 text-violet-600 sticky top-0 bg-gray-50">
+                                          Name
+                                        </th>
+                                        <th className="border-b p-2 text-violet-600 sticky top-0 bg-gray-50">
+                                          Roll No
+                                        </th>
+                                        <th className="border-b p-2 text-violet-600 sticky top-0 bg-gray-50">
+                                          {subject === "obtainedmarks"
+                                            ? "Total Marks"
+                                            : subject.charAt(0).toUpperCase() +
+                                              subject.slice(1)}
+                                        </th>
+                                        <th className="border-b p-2 text-violet-600 sticky top-0 bg-gray-50">
+                                          Email
+                                        </th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {students.map((student, i) => (
+                                        <tr key={i}>
+                                          <td className="border-t p-2">
+                                            {student.name}
+                                          </td>
+                                          <td className="border-t p-2">
+                                            {student.rollno}
+                                          </td>
+                                          <td className="border-t p-2">
+                                            {student.marks ||
+                                              student.obtainedmarks}
+                                          </td>
+                                          <td className="border-t p-2">
+                                            {student.email}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                ) : (
+                                  <p className="text-center text-gray-500 text-lg p-4">
+                                    Data Unavailable
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-8">
+                      <h1 className="text-3xl font-bold text-center mb-8 text-violet-600">
+                        Failures
+                      </h1>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {Object.keys(failedList).map((subject) => (
+                          <div
+                            key={subject}
+                            className="border rounded-lg shadow-lg p-4 bg-white"
+                          >
+                            <h2 className="text-xl font-semibold mb-2 text-violet-600">
+                              {subject}: {failedList[subject].length}
+                            </h2>
+                            <div className="overflow-x-auto overflow-y-auto max-h-80">
+                              <table className="w-full text-left border-collapse">
+                                <thead>
+                                  <tr>
+                                    <th className="border-b p-2 text-violet-600">
+                                      Name
+                                    </th>
+                                    <th className="border-b p-2 text-violet-600">
+                                      Roll No
+                                    </th>
+                                    <th className="border-b p-2 text-violet-600">
+                                      Father's No
+                                    </th>
+                                    <th className="border-b p-2 text-violet-600">
+                                      Email
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {failedList[subject].map((student, index) => (
+                                    <tr
+                                      key={index}
+                                      className="hover:bg-gray-100"
+                                    >
+                                      <td className="border-t p-2">
+                                        {student.name}
+                                      </td>
+                                      <td className="border-t p-2">
+                                        {student.rollno}
+                                      </td>
+                                      <td className="border-t p-2">
+                                        {student.fathermno}
+                                      </td>
+                                      <td className="border-t p-2">
+                                        {student.email}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>

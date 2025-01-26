@@ -1004,6 +1004,134 @@ app.post("/sendMsgToParent", (req, res) => {
     });
 });
 
+app.post("/sendFailedStudents", (req, res) => {
+  const tableName = req.body.tableName;
+  console.log(tableName);
+
+  if (!tableName) {
+    return res.status(400).json({ error: "Table name is required" });
+  }
+
+  try {
+    // Query to get the column names
+    const columnQuery = `SHOW COLUMNS FROM ${tableName}`;
+    connection.query(columnQuery, (err, columns) => {
+      if (err) {
+        console.error("Database query error:", err);
+        return res.status(500).json({ error: "Failed to fetch table columns" });
+      }
+
+      // Extract column names from the 8th column onward
+      const subjectColumns = columns.slice(7).map((column) => column.Field);
+      console.log("Subjects:", subjectColumns);
+
+      const failedData = {};
+      let completedQueries = 0;
+
+      // Loop through each subject and fetch failed students
+      subjectColumns.forEach((subject) => {
+        const query = `SELECT name, rollno, fathermno, email FROM ${tableName} WHERE ${subject} < passMarks`;
+
+        connection.query(query, (err, results) => {
+          if (err) {
+            console.error(`Query failed for subject ${subject}:`, err);
+            return res
+              .status(500)
+              .json({ error: `Failed to fetch data for ${subject}` });
+          }
+
+          failedData[subject] = results;
+
+          completedQueries++;
+
+          // Once all queries are done, send the response
+          if (completedQueries === subjectColumns.length) {
+            console.log("Final Failed Data:", failedData);
+            return res.json(failedData);
+          }
+        });
+      });
+    });
+  } catch (error) {
+    console.error("Error:", error);
+    return res.status(500).json({ error: "Server error occurred" });
+  }
+});
+
+app.post("/sendTop5List", (req, res) => {
+  const { tableName } = req.body;
+
+  // Validate input
+  if (!tableName) {
+    return res.status(400).json({ error: "Table name is required" });
+  }
+
+  try {
+    // Step 1: Fetch column names
+    const query = `SHOW COLUMNS FROM ${tableName};`;
+    connection.query(query, (err, results) => {
+      if (err) {
+        console.error("Error fetching column names:", err);
+        return res.status(500).json({ error: "Failed to fetch column names" });
+      }
+
+      // Extract column names and slice to get subjects
+      const columnNames = results.map((row) => row.Field);
+      const subjects = columnNames.slice(7); // Adjust the slice index as per table structure
+
+      if (!subjects.includes("obtainedmarks")) {
+        subjects.push("obtainedmarks"); // Ensure 'obtainedmarks' is included
+      }
+
+      // Initialize the result object
+      const formattedResults = {};
+
+      // Function to fetch top 5 performers for a subject
+      const fetchTop5ForSubject = (subject, callback) => {
+        const query = `
+          SELECT name, rollno, ${subject} AS marks, email 
+          FROM ${tableName} 
+          ORDER BY ${subject} DESC 
+          LIMIT 5;
+        `;
+        connection.query(query, (err, result) => {
+          if (err) {
+            console.error(`Error fetching top 5 for ${subject}:`, err);
+            return callback(err);
+          }
+          callback(null, { subject, top5: result });
+        });
+      };
+
+      // Step 2: Iterate over subjects and populate the results
+      let completed = 0;
+
+      subjects.forEach((subject) => {
+        fetchTop5ForSubject(subject, (err, { subject, top5 }) => {
+          if (err) {
+            return res
+              .status(500)
+              .json({ error: `Failed to fetch top 5 for ${subject}` });
+          }
+
+          // Append results to formattedResults
+          formattedResults[subject] = top5;
+
+          // Check if all subjects are processed
+          completed++;
+          if (completed === subjects.length) {
+            // All subjects processed, send the response
+            res.json(formattedResults);
+          }
+        });
+      });
+    });
+  } catch (error) {
+    console.error("Server error occurred:", error);
+    return res.status(500).json({ error: "Server error occurred" });
+  }
+});
+
 app.listen(process.env.PORT, () => {
   console.log(`Server running on http://localhost:${process.env.PORT}`);
 });
