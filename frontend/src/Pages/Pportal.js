@@ -10,6 +10,7 @@ function Pportal() {
   const [selectedExam, setSelectedExam] = useState("");
   const [resultData, setResultData] = useState([]);
   const [data, setdata] = useState();
+  const [indGraphs, setIndGraphs] = useState("");
   // new logic for fetching students initial data
   useEffect(() => {
     const fetchData = async () => {
@@ -118,6 +119,41 @@ function Pportal() {
     return { ...orderedData, ...subjectData };
   };
 
+  useEffect(() => {
+    const fetchIndAnalytics = async () => {
+      try {
+        console.log("Entered fetchIndAnalytics");
+
+        if (!data.rollno || !selectedExam) {
+          throw new Error("Missing required data");
+        }
+
+        const response = await axios.post(
+          "http://localhost:4060/getIndAnalytics",
+          {
+            studentRollNo: data.rollno,
+            studentTest: `exam_${selectedExam}_${data.classname}${data.section}`,
+          }
+        );
+
+        if (!response.data || !Array.isArray(response.data.graphs)) {
+          throw new Error("Invalid response format");
+        }
+
+        setIndGraphs(response.data.graphs);
+      } catch (error) {
+        console.error("Error in fetchIndAnalytics:", error);
+        alert("Server failed to fetch analytics");
+        setIndGraphs([]);
+      }
+    };
+    if (showPopup) {
+      fetchIndAnalytics();
+    }
+  }, [showPopup]);
+
+  // fetchIndAnalytics();
+
   return (
     <>
       {data && (
@@ -218,32 +254,56 @@ function Pportal() {
                     {resultData &&
                     typeof resultData === "object" &&
                     Object.keys(resultData).length > 0 ? (
-                      <table className="min-w-full table-auto">
-                        <thead>
-                          <tr className="bg-gray-200">
-                            <th className="px-4 py-2 text-left">Field</th>
-                            <th className="px-4 py-2 text-left">Details</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {Object.entries(resultData).map(
-                            ([key, value], index) => {
-                              return (
-                                <>
-                                  {key !== "email" && key !== "fathermno" && (
-                                    <tr key={index}>
-                                      <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
-                                        {key.replace(/([A-Z])/g, " $1")}:
-                                      </td>
-                                      <td className="px-4 py-2">{value}</td>
-                                    </tr>
-                                  )}
-                                </>
-                              );
-                            }
+                      <div>
+                        <table className="min-w-full table-auto">
+                          <thead>
+                            <tr className="bg-gray-200">
+                              <th className="px-4 py-2 text-left">Field</th>
+                              <th className="px-4 py-2 text-left">Details</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {Object.entries(resultData).map(
+                              ([key, value], index) => {
+                                return (
+                                  <>
+                                    {key !== "email" && key !== "fathermno" && (
+                                      <tr key={index}>
+                                        <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
+                                          {key.replace(/([A-Z])/g, " $1")}:
+                                        </td>
+                                        <td className="px-4 py-2">{value}</td>
+                                      </tr>
+                                    )}
+                                  </>
+                                );
+                              }
+                            )}
+                          </tbody>
+                        </table>
+                        <div className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-3 p-3 py-10">
+                          {indGraphs.length > 0 ? (
+                            indGraphs.map((graph, index) => (
+                              <div
+                                key={index}
+                                className="mt-6 rounded-xl h-[40vh] flex items-center justify-center"
+                              >
+                                <img
+                                  src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
+                                  alt={`Graph ${index + 1}`}
+                                  className="max-h-full max-w-full object-contain"
+                                />
+                              </div>
+                            ))
+                          ) : (
+                            <div className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center col-span-full">
+                              <p className="text-gray-500">
+                                No graphs to display
+                              </p>
+                            </div>
                           )}
-                        </tbody>
-                      </table>
+                        </div>
+                      </div>
                     ) : (
                       <p className="text-gray-700">No result data available.</p>
                     )}

@@ -5,6 +5,7 @@ import Ufooter from "../Components/Ufooter";
 import React, { useEffect, useState } from "react";
 import not_allowed from "../assets/ERROR_404.png";
 import Layout from "../Components/Layout";
+import UpdateMarks from "../Components/UpdateMarks";
 
 function Cportal() {
   const [data, setdata] = useState();
@@ -46,7 +47,9 @@ function Cportal() {
           <div className="cportal">
             {data && data.classSection !== null ? (
               // <Main CLASS={Class} SECTION={Section} />
-              <UploadMarks CLASS={Class} SECTION={Section} />
+              <>
+                <UploadMarks CLASS={Class} SECTION={Section} />
+              </>
             ) : (
               <div className="w-full h-screen flex flex-col justify-center items-center">
                 <img

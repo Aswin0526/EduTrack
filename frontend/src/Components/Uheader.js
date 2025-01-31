@@ -99,6 +99,24 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
                   Manage Students
                 </div>
               )}
+              {classSection && classSection !== null && (
+                <div
+                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
+                  hover:bg-violet-400 hover:text-white hover:cursor-pointer 
+                  ${
+                    window.location.pathname === "/UpdateMarks"
+                      ? "bg-violet-400 text-white"
+                      : "bg-white"
+                  }`}
+                  onClick={() => {
+                    setsidemenu(false);
+                    window.location.href = "/UpdateMarks";
+                  }}
+                >
+                  <FaChildren />
+                  Update Marks
+                </div>
+              )}
               {isAdmin === 1 && (
                 <div
                   className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
@@ -202,6 +220,23 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
             >
               <FaChildren />
               Manage Students
+            </div>
+          )}
+          {classSection && classSection !== null && (
+            <div
+              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
+              hover:bg-violet-400 hover:text-white hover:cursor-pointer
+              ${
+                window.location.pathname === "/UpdateMarks"
+                  ? "bg-violet-400 text-white"
+                  : "bg-white"
+              }`}
+              onClick={() => {
+                window.location.href = "/UpdateMarks";
+              }}
+            >
+              <FaChildren />
+              Update Marks
             </div>
           )}
           {isAdmin === 1 && (

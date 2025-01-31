@@ -637,17 +637,17 @@ const Tportal = () => {
                       ></div>
                     </div> */}
 
-                    <div className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-3 p-3 py-10">
+                    <div className="graphs grid grid-cols-1 md:grid-cols-2 gap-6 p-4 py-10">
                       {Report.length > 0 ? (
                         Report.map((graph, index) => (
                           <div
                             key={index}
-                            className="mt-6 rounded-xl h-[40vh] flex items-center justify-center"
+                            className="rounded-xl h-[60vh] flex items-center justify-center shadow-md bg-white"
                           >
                             <img
                               src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
                               alt={`Graph ${index + 1}`}
-                              className="max-h-full max-w-full object-contain"
+                              className="h-full max-w-full object-contain rounded-lg"
                             />
                           </div>
                         ))
@@ -657,6 +657,7 @@ const Tportal = () => {
                         </div>
                       )}
                     </div>
+
                     <div className="p-8">
                       <h1 className="text-3xl font-bold text-center mb-8 text-violet-600">
                         Top 5 Performers

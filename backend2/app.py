@@ -116,7 +116,7 @@ def exams():
     try:
         # Parse the JSON request
         data = request.json
-        print(f"Request data: {data}")
+        # print(f"Request data: {data}")
 
         # Extract class and section
         student_class = data.get('student_class')
@@ -134,7 +134,7 @@ def exams():
         cursor.execute("SHOW TABLES")
         tables = cursor.fetchall()
         cursor.close()
-        print(tables)
+        # print(tables)
 
         matched_exams = []
 
@@ -172,7 +172,7 @@ def view_results():
     try:
         # Generate dynamic table name
         table_name = f"EXAM_{exam}_{student_class}{section}"
-        print(f"Table Name: {table_name}, Roll No: {rollno}")
+        # print(f"Table Name: {table_name}, Roll No: {rollno}")
 
         # Get column names from the table schema
         cursor = mysql.connection.cursor()
@@ -180,7 +180,7 @@ def view_results():
         columns = [column[0] for column in cursor.fetchall()]
         cursor.close()
 
-        print(columns)
+        # print(columns)
 
         # Fetch student details by roll number
         cursor = mysql.connection.cursor()
@@ -189,7 +189,7 @@ def view_results():
         result1 = cursor.fetchone()
         cursor.close()
 
-        print(result1)
+        # print(result1)
 
         # Calculate rank and total marks
         cursor = mysql.connection.cursor()
@@ -207,7 +207,7 @@ def view_results():
         result2 = cursor.fetchone()
         cursor.close()
 
-        print(result2)
+        # print(result2)
 
         # If no results found
         if not result1:
@@ -215,7 +215,7 @@ def view_results():
 
         # Map the result1 data with column names
         results_data = dict(zip(columns, result1))
-        print(results_data)
+        # print(results_data)
 
         # Add rank and total marks
         if result2:
@@ -301,12 +301,13 @@ def eda():
             fail_count = cursor.fetchone()[0]
             failures.append(fail_count)
 
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(20, 10))
         plt.bar(subject_columns, failures, color='salmon')
-        plt.xlabel('Subjects', fontsize=12)
-        plt.ylabel('Number of Failures', fontsize=12)
-        plt.title('Number of Failures vs Subjects', fontsize=14)
-        plt.xticks(rotation=45)
+        plt.xlabel('Subjects', fontsize=20,fontweight='bold')
+        plt.ylabel('Number of Failures', fontsize=20,fontweight='bold')
+        plt.title('Number of Failures vs Subjects', fontsize=20,fontweight='bold')
+        plt.xticks(fontweight='bold',fontsize=20)
+        plt.yticks(fontsize=20,fontweight='bold')
         img1 = io.BytesIO()
         plt.savefig(img1, format='png')
         img1.seek(0)
@@ -318,11 +319,13 @@ def eda():
         df_subjects = pd.read_sql(subject_avg_query, mysql.connection)
         subject_avg = df_subjects.mean()
 
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(20, 10))
         subject_avg.plot(kind='bar', color=np.random.rand(len(subject_avg), 3))  # Random colors for each bar
-        plt.xlabel('Subjects', fontsize=12)
-        plt.ylabel('Average Marks', fontsize=12)
-        plt.title('Average Marks per Subject', fontsize=14)
+        plt.xlabel('Subjects' ,fontsize=25,fontweight='bold')
+        plt.ylabel('Average Marks' ,fontsize=25,fontweight='bold')
+        plt.title('Average Marks per Subject' ,fontsize=25,fontweight='bold')
+        plt.xticks(fontsize=25,fontweight='bold')
+        plt.yticks(fontsize=25,fontweight='bold')
         img2 = io.BytesIO()
         plt.savefig(img2, format='png')
         img2.seek(0)
@@ -330,10 +333,13 @@ def eda():
         plt.close()
 
         # 3. Box Plot: Distribution of Marks per Subject
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(20, 10))
         df_subjects.boxplot()
-        plt.title('Distribution of Marks per Subject', fontsize=14)
-        plt.ylabel('Marks', fontsize=12)
+        plt.title('Distribution of Marks per Subject',fontsize=24,fontweight='bold')
+        plt.ylabel('Marks' ,fontsize=24,fontweight='bold')
+        plt.xlabel('Subjects',fontsize=24,fontweight='bold')
+        plt.xticks(fontsize=20,fontweight='bold')
+        plt.yticks(fontsize=20,fontweight='bold')
         img3 = io.BytesIO()
         plt.savefig(img3, format='png')
         img3.seek(0)
@@ -342,12 +348,12 @@ def eda():
 
         # 4. Heatmap of Marks Correlation
         corr = df_subjects.corr()
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(12, 8))
         plt.imshow(corr, cmap='coolwarm', interpolation='none')
         plt.colorbar()
-        plt.xticks(range(len(corr.columns)), corr.columns, rotation=45)
-        plt.yticks(range(len(corr.columns)), corr.columns)
-        plt.title('Correlation Heatmap', fontsize=14)
+        plt.xticks(range(len(corr.columns)), corr.columns,fontsize=20,fontweight='bold')
+        plt.yticks(range(len(corr.columns)), corr.columns,fontsize=20,fontweight='bold')
+        plt.title('Correlation Heatmap',fontsize=20,fontweight='bold')
         img4 = io.BytesIO()
         plt.savefig(img4, format='png')
         img4.seek(0)
@@ -393,12 +399,12 @@ def eda():
         print(exam_names,class_averages)
 
         # Plot the line graph: Class Average Scores vs Exam Names
-        plt.figure(figsize=(10, 6))
+        plt.figure(figsize=(12, 8))
         plt.plot(exam_names, class_averages, marker='o', linestyle='-', color='blue', label='Class Average')
-        plt.xlabel('Exam Names', fontsize=12)
-        plt.ylabel('Class Average Score', fontsize=12)
-        plt.title(f'Class Average Scores for {class_section}', fontsize=14)
-        plt.xticks(rotation=45)
+        plt.xlabel('Exam Names', fontsize=20 , fontweight='bold')
+        plt.ylabel('Class Average Score', fontsize=20 , fontweight='bold' ) 
+        plt.title(f'Class Average Scores for {class_section}', fontsize=20 , fontweight='bold')
+        plt.xticks(fontsize=20 , fontweight='bold'  )
         plt.legend()
 
         # Save the graph to a buffer and encode it in Base64
@@ -424,12 +430,15 @@ def get_marks():
     data = request.json
     table_name = data.get('studentTest')
     roll_no = data.get('studentRollNo')
+    print(roll_no,table_name)
 
     try:
         cursor = mysql.connection.cursor()
         query = f"SELECT * FROM {table_name} WHERE rollno = %s"
         cursor.execute(query, (roll_no,))
         result = cursor.fetchone()
+
+        print(result)
 
         if not result:
             return jsonify({'error': 'No data found for the given roll number'}), 404

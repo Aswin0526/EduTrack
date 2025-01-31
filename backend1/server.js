@@ -1132,6 +1132,82 @@ app.post("/sendTop5List", (req, res) => {
   }
 });
 
+// Get exam data
+app.post("/getExamData", async (req, res) => {
+  try {
+    console.log(req.body.exam);
+    const examTable = req.body.exam; // Extract exam string from request body
+    console.log(examTable);
+    if (!examTable) {
+      return res.status(400).json({ error: "Exam parameter is required" });
+    }
+
+    const query = `SELECT * FROM ${examTable}`; // Adjust table/column names as needed
+    connection.execute(query, (err, results) => {
+      if (err) {
+        res.status(500).json({ error: "Server Error" });
+      }
+      res.status(200).json(results);
+      console.log(results);
+    });
+  } catch (error) {
+    console.error("Error fetching exam data:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+app.post("/updateExamData", async (req, res) => {
+  try {
+    const { exam, students } = req.body;
+
+    if (!exam || !students || students.length === 0) {
+      return res.status(400).json({ message: "Invalid request data." });
+    }
+
+    // Delete existing records for the given exam
+    const deleteQuery = `DELETE FROM \`${exam}\``;
+    connection.query(deleteQuery, (deleteErr) => {
+      if (deleteErr) {
+        console.error("Error deleting existing records:", deleteErr);
+        return res
+          .status(500)
+          .json({ message: "Error deleting existing records." });
+      }
+
+      // Extract dynamic columns from the first student entry
+      const sampleStudent = students[0];
+      const columnNames = Object.keys(sampleStudent); // Extract column names dynamically
+
+      // Construct SQL query dynamically
+      const insertQuery = `
+        INSERT INTO \`${exam}\` (${columnNames.join(", ")}) 
+        VALUES ?`;
+
+      // Generate values dynamically
+      const values = students.map((student) =>
+        columnNames.map((col) =>
+          typeof student[col] === "object"
+            ? JSON.stringify(student[col])
+            : student[col]
+        )
+      );
+
+      connection.query(insertQuery, [values], (insertErr) => {
+        if (insertErr) {
+          console.error("Error inserting new records:", insertErr);
+          return res
+            .status(500)
+            .json({ message: "Error inserting new records." });
+        }
+        res.status(200).json({ message: "Exam data updated successfully." });
+      });
+    });
+  } catch (error) {
+    console.error("Error updating exam data:", error);
+    res.status(500).json({ message: "Server error." });
+  }
+});
+
 app.listen(process.env.PORT, () => {
   console.log(`Server running on http://localhost:${process.env.PORT}`);
 });
