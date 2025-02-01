@@ -164,12 +164,14 @@ const StudentManage = () => {
     }
   };
   const handleReset = async (index) => {
-    const currrowindex = index + 1;
+    const currrowindex = index;
+
     try {
       const response = await axios.post(
         `http://localhost:5000/resetStudentPassword/`,
         {
-          rollno: currrowindex,
+          rollno: currrowindex + 1,
+          id: StudentsData.data[currrowindex].id,
           classSection: data.classSection,
         }
       );
@@ -177,13 +179,17 @@ const StudentManage = () => {
         const temp_data = response.data;
 
         alert(
-          `Password changed successfully for roll no: ${currrowindex} password: ${temp_data.newPassword}`
+          `Password changed successfully for id: ${StudentsData.data[currrowindex].id} password: ${temp_data.newPassword}`
         );
+        setdisabled_passwords([]);
+        fetchstudentsData();
       }
     } catch (err) {
       alert(`Error while resetting password: ${err}`);
+      console.log(`${currrowindex} ${StudentsData.data[currrowindex].id}`);
     }
   };
+
   const handleInsertAbove = () => {
     const updatedData = StudentsData.data;
 
@@ -291,6 +297,17 @@ const StudentManage = () => {
       ...item,
       rollno: idx + 1, // Recalculate roll numbers
     }));
+    let temp_disabled_passwords = disabled_passwords.filter(
+      (rowindex) => rowindex !== index
+    );
+
+    // Use `map()` to decrement values >= index
+    temp_disabled_passwords = temp_disabled_passwords.map((rowindex) =>
+      rowindex >= index ? rowindex - 1 : rowindex
+    );
+
+    setdisabled_passwords(temp_disabled_passwords);
+    console.log(temp_disabled_passwords);
 
     // Update the state
     setStudentsData((prevData) => ({
@@ -298,6 +315,7 @@ const StudentManage = () => {
       data: newData,
     }));
   };
+
   const dateFormat = (date) => {
     if (!date) return "";
     const localDate = new Date(date); // Create a date object
@@ -384,7 +402,11 @@ const StudentManage = () => {
                   <table className="min-w-full border-collapse border border-gray-200 bg-white shadow-md rounded-lg">
                     <thead>
                       {StudentsData.columns.map((item, index) => {
-                        if (item !== "username" && item !== "password") {
+                        if (
+                          item !== "username" &&
+                          item !== "password" &&
+                          item !== "id"
+                        ) {
                           return (
                             <th
                               key={index}
@@ -396,6 +418,7 @@ const StudentManage = () => {
                           );
                         }
                       })}
+
                       <th
                         className="border border-gray-200 px-6 py-3 text-left text-sm 
                       text-gray-600 font-semibold"
@@ -423,10 +446,12 @@ const StudentManage = () => {
                         >
                           {Object.entries(item).map(([key, value], ind) => {
                             if (
-                              key !== "rollno" &&
-                              key !== "fathermno" &&
-                              key !== "mothermno" &&
-                              key !== "DOB"
+                              [
+                                "name",
+                                "email",
+                                "fathername",
+                                "mothername",
+                              ].includes(key)
                             ) {
                               return (
                                 <td className="border border-gray-200 px-6 py-4 text-sm text-gray-700">
@@ -446,8 +471,7 @@ const StudentManage = () => {
                                 </td>
                               );
                             } else if (
-                              (key === "fathermno" || key === "mothermno") &&
-                              key !== "DOB"
+                              ["fathermno", "mothermno"].includes(key)
                             ) {
                               return (
                                 <td
@@ -470,7 +494,9 @@ const StudentManage = () => {
                                   />
                                 </td>
                               );
-                            } else if (key === "DOB") {
+                            } else if (["id", "password"].includes(key)) {
+                              return;
+                            } else if (["DOB"].includes(key)) {
                               return (
                                 <td
                                   className="border border-gray-200 
@@ -519,13 +545,13 @@ const StudentManage = () => {
                             <button
                               className={`rounded-xl p-3   flex justify-center align-middle items-center gap-1
                              ${
-                               disabled_passwords.length > 0
+                               disabled_passwords.includes(index)
                                  ? "bg-gray-400 text-gray-600 cursor-not-allowed"
                                  : "bg-violet-800 text-white hover:bg-violet-200 hover:text-violet-800"
                              }`}
                               key={index}
                               onClick={() => handleReset(index)}
-                              disabled={disabled_passwords.length > 0}
+                              disabled={disabled_passwords.includes(index)}
                             >
                               Reset Password
                             </button>

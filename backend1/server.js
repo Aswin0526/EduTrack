@@ -519,68 +519,64 @@ app.post("/Plogin", (req, res) => {
 
   const classname = match[1];
   const section = match[2];
-  const rollno = match[3];
+  const id = match[3];
   const tableName = `${classname}${section}_students`;
 
   // Query the dynamically constructed table
   const query = `
     SELECT username, password, name, fathername, mothername, rollno, email 
     FROM ?? 
-    WHERE username = ? AND rollno = ?
+    WHERE username = ? AND id = ?
   `;
 
-  connection.query(
-    query,
-    [tableName, username, rollno],
-    async (err, results) => {
-      if (err) {
-        console.error("Error querying the database:", err);
-        return res.status(500).send({ message: "Server Error" });
-      }
+  connection.query(query, [tableName, username, id], async (err, results) => {
+    if (err) {
+      console.error("Error querying the database:", err);
+      return res.status(500).send({ message: "Server Error" });
+    }
 
-      if (results.length === 0) {
+    if (results.length === 0) {
+      return res.status(401).send({ message: "Invalid credentials." });
+    }
+
+    const user = results[0];
+
+    if (!user.password) {
+      return res
+        .status(500)
+        .send({ message: "Password not found in the database." });
+    }
+
+    try {
+      // Validate password
+      const isValidPassword = await bcrypt.compare(password, user.password);
+
+      if (!isValidPassword) {
         return res.status(401).send({ message: "Invalid credentials." });
       }
 
-      const user = results[0];
+      // Generate JWT token with additional info
+      const token = jwt.sign(
+        {
+          username: user.username,
+          name: user.name,
+          fathername: user.fathername,
+          mothername: user.mothername,
+          rollno: user.rollno,
+          email: user.email,
+          classname: classname,
+          section: section,
+        },
+        process.env.SECRET_KEY,
+        { expiresIn: "1h" }
+      );
 
-      if (!user.password) {
-        return res
-          .status(500)
-          .send({ message: "Password not found in the database." });
-      }
-
-      try {
-        // Validate password
-        const isValidPassword = await bcrypt.compare(password, user.password);
-
-        if (!isValidPassword) {
-          return res.status(401).send({ message: "Invalid credentials." });
-        }
-
-        // Generate JWT token with additional info
-        const token = jwt.sign(
-          {
-            username: user.username,
-            name: user.name,
-            fathername: user.fathername,
-            mothername: user.mothername,
-            rollno: user.rollno,
-            email: user.email,
-            classname: classname,
-            section: section,
-          },
-          process.env.SECRET_KEY,
-          { expiresIn: "1h" }
-        );
-
-        res.json({ token: token });
-      } catch (err) {
-        console.error("Error validating password:", err);
-        res.status(500).send({ message: "Server Error" });
-      }
+      res.json({ token: token });
+    } catch (err) {
+      console.error("Error validating password:", err);
+      res.status(500).send({ message: "Server Error" });
     }
-  );
+  });
 });
 
 // Endpoint to retrieve student data
@@ -776,7 +772,7 @@ app.post("/studentsData", (req, res) => {
 
   try {
     connection.query(
-      `SELECT rollno, name,email, fathername, mothername, fathermno, mothermno,DOB  FROM ??`,
+      `SELECT rollno, name,email, fathername, mothername, fathermno, mothermno,DOB,id,password  FROM ??`,
       [`${classSection}_students`],
       (err, results) => {
         if (err) {
@@ -784,6 +780,7 @@ app.post("/studentsData", (req, res) => {
             // Create the table if it doesn't exist
             connection.query(
               `CREATE TABLE ?? (
+                id int unique not null, 
                 rollno INT PRIMARY KEY,
                 name VARCHAR(255) not null CHECK (name != ''),
                 email VARCHAR(255),
@@ -850,11 +847,27 @@ app.post("/studentsData", (req, res) => {
     res.status(500).send({ message: "Internal server error." });
   }
 });
+
 const dateFormat = (date) => {
   if (!date) return "";
   const localDate = new Date(date); // Create a date object
   localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset()); // Adjust to UTC+0
   return localDate.toISOString().split("T")[0]; // Return date portion only
+};
+const assignSequentialIDs = (data) => {
+  // Extract existing IDs and find the maximum
+  const existingIDs = data.filter((item) => item.id).map((item) => item.id);
+  const maxID = Math.max(...existingIDs, 1); // Default to 0 if no IDs are found
+
+  let nextID = maxID + 1; // Start assigning IDs from the next available number
+
+  return data.map((item) => {
+    if (!item.id) {
+      // Assign a new ID to rows without an existing ID
+      return { ...item, id: nextID++ };
+    }
+    return item; // Retain rows with existing IDs
+  });
 };
 app.post("/updateStudentsData", (req, res) => {
   const { classSection, data } = req.body; // Receive the data
@@ -871,11 +884,12 @@ app.post("/updateStudentsData", (req, res) => {
         }
 
         console.log("Deleted rows:", deleteResults.affectedRows);
-
+        const updatedData = assignSequentialIDs(data);
         // Insert new rows sequentially after clearing the table
-        const insertPromises = data.map((item) => {
+        const insertPromises = updatedData.map((item) => {
           return new Promise(async (resolve, reject) => {
             const values = [
+              item.id,
               item.rollno,
               item.name,
               dateFormat(item.DOB),
@@ -884,16 +898,22 @@ app.post("/updateStudentsData", (req, res) => {
               item.mothername,
               item.fathermno,
               item.mothermno,
-              `${classSection}_${item.rollno}`, // Username
+              `${classSection}_${item.id}`, // Username
             ];
-            const hashedPassword = await bcrypt.hash(
-              `password_${dateFormat(item.DOB)}`,
-              10
-            ); // Default password
+            let password;
+            if (item.password) {
+              password = item.password;
+            } else {
+              password = await bcrypt.hash(
+                `password_${dateFormat(item.DOB)}`,
+                10
+              );
+            } // Default password
+            console.log(`${item.password} ${password}`);
             connection.query(
-              `INSERT INTO ?? (rollno, name,DOB, email, fathername, mothername, fathermno, mothermno, username, password) 
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)`,
-              [`${classSection}_students`, ...values, hashedPassword],
+              `INSERT INTO ?? (id,rollno, name,DOB, email, fathername, mothername, fathermno, mothermno, username, password) 
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)`,
+              [`${classSection}_students`, ...values, password],
               (err1, insertResults) => {
                 if (err1) {
                   console.error("Error inserting row:", err1);
@@ -924,12 +944,12 @@ app.post("/updateStudentsData", (req, res) => {
   }
 });
 app.post("/resetStudentPassword/", async (req, res) => {
-  const { rollno, classSection } = req.body;
+  const { rollno, id, classSection } = req.body;
 
-  if (!rollno || !classSection) {
+  if (!id || !classSection) {
     return res
       .status(400)
-      .send({ message: "Roll number or class section is not valid" });
+      .send({ message: "Id or class section is not valid" });
   }
 
   try {
@@ -940,10 +960,8 @@ app.post("/resetStudentPassword/", async (req, res) => {
     const tableName = `${classSection}_students`;
 
     connection.query(
-      `UPDATE ${connection.escapeId(
-        tableName
-      )} SET password = ? WHERE rollno = ?`,
-      [hashedPassword, rollno],
+      `UPDATE ${connection.escapeId(tableName)} SET password = ? WHERE id = ?`,
+      [hashedPassword, id],
       (err, results) => {
         if (err) {
           console.error("Error updating password:", err);
@@ -957,7 +975,7 @@ app.post("/resetStudentPassword/", async (req, res) => {
           });
         } else {
           res.status(404).send({
-            message: "Roll number not found in the specified class section.",
+            message: "Id not found in the specified class section.",
           });
         }
       }
