@@ -595,8 +595,11 @@ const Tportal = () => {
                         View Induvidual Performance
                       </h1>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3">
-                        <form onSubmit={handleIndPer}>
+                      <div className=" p-3">
+                        <form
+                          onSubmit={handleIndPer}
+                          className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1"
+                        >
                           <input
                             ref={rollno}
                             type="text"

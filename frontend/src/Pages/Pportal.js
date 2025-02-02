@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Uheader from "../Components/Uheader";
 import Ufooter from "../Components/Ufooter";
 import axios from "axios";
+import Popup from "../Components/Popup";
 import Layout from "../Components/Layout";
 
 function Pportal() {
@@ -244,84 +245,68 @@ function Pportal() {
             </div>
 
             {/* Popup Modal */}
-            {showPopup && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div className="bg-white w-11/12 md:w-9/12 lg:w-3/4 max-h-[80vh]   rounded-lg shadow-lg">
-                  {/* Header with Close Button */}
-                  <div className="flex justify-between items-center p-4 bg-violet-800 text-white">
-                    <h2 className="text-xl font-semibold">
-                      Exam Results: {selectedExam}
-                    </h2>
-                    <button
-                      onClick={closePopup}
-                      className="text-lg font-bold hover:text-red-300 transition"
-                    >
-                      &times;
-                    </button>
-                  </div>
-
-                  {/* Results Section */}
-                  <div className="p-6 max-h-[70vh] overflow-y-auto">
-                    {resultData &&
-                    typeof resultData === "object" &&
-                    Object.keys(resultData).length > 0 ? (
-                      <div>
-                        <table className="min-w-full table-auto">
-                          <thead>
-                            <tr className="bg-gray-200">
-                              <th className="px-4 py-2 text-left">Field</th>
-                              <th className="px-4 py-2 text-left">Details</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {Object.entries(resultData).map(
-                              ([key, value], index) => {
-                                return (
-                                  <>
-                                    {key !== "email" && key !== "fathermno" && (
-                                      <tr key={index}>
-                                        <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
-                                          {key.replace(/([A-Z])/g, " $1")}:
-                                        </td>
-                                        <td className="px-4 py-2">{value}</td>
-                                      </tr>
-                                    )}
-                                  </>
-                                );
-                              }
-                            )}
-                          </tbody>
-                        </table>
-                        <div className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-3 p-3 py-10">
-                          {indGraphs.length > 0 ? (
-                            indGraphs.map((graph, index) => (
-                              <div
-                                key={index}
-                                className="mt-6 rounded-xl h-[40vh] flex items-center justify-center"
-                              >
-                                <img
-                                  src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
-                                  alt={`Graph ${index + 1}`}
-                                  className="max-h-full max-w-full object-contain"
-                                />
-                              </div>
-                            ))
-                          ) : (
-                            <div className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center col-span-full">
-                              <p className="text-gray-500">
-                                No graphs to display
-                              </p>
-                            </div>
-                          )}
+            <Popup
+              title="Exam Results"
+              visible={showPopup}
+              setvisible={setShowPopup}
+            >
+              <div className="flex justify-center items-center align-middle">
+                {resultData &&
+                typeof resultData === "object" &&
+                Object.keys(resultData).length > 0 ? (
+                  <div>
+                    <table className="min-w-full table-auto">
+                      <thead>
+                        <tr className="bg-gray-200">
+                          <th className="px-4 py-2 text-left">Field</th>
+                          <th className="px-4 py-2 text-left">Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(resultData).map(
+                          ([key, value], index) => {
+                            return (
+                              <>
+                                {key !== "email" && key !== "fathermno" && (
+                                  <tr key={index}>
+                                    <td className="px-4 py-2 font-semibold text-gray-700 capitalize">
+                                      {key.replace(/([A-Z])/g, " $1")}:
+                                    </td>
+                                    <td className="px-4 py-2">{value}</td>
+                                  </tr>
+                                )}
+                              </>
+                            );
+                          }
+                        )}
+                      </tbody>
+                    </table>
+                    <div className="graphs grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-3 p-3 py-10">
+                      {indGraphs.length > 0 ? (
+                        indGraphs.map((graph, index) => (
+                          <div
+                            key={index}
+                            className="mt-6 rounded-xl h-[40vh] flex items-center justify-center"
+                          >
+                            <img
+                              src={`data:image/png;base64,${graph}`} // Assuming graphs are base64-encoded images
+                              alt={`Graph ${index + 1}`}
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </div>
+                        ))
+                      ) : (
+                        <div className="mt-6 border-2 border-gray-300 rounded-xl h-[40vh] flex items-center justify-center col-span-full">
+                          <p className="text-gray-500">No graphs to display</p>
                         </div>
-                      </div>
-                    ) : (
-                      <p className="text-gray-700">No result data available.</p>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <p className="text-gray-700">No result data available.</p>
+                )}
               </div>
-            )}
+            </Popup>
           </div>
         </Layout>
       )}

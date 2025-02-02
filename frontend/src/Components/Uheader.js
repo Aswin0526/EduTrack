@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import "./Uheader.css";
 import logo from "../assets/logo.png";
@@ -9,12 +10,69 @@ import { FaSignOutAlt } from "react-icons/fa";
 import { AiFillDashboard } from "react-icons/ai";
 import { MdOutlineLockReset } from "react-icons/md";
 import { FaChildren } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
 
 function Uheader({ isAdmin, classSection, username, role, children }) {
+  const navigate = useNavigate();
   const SCHOOL_NAME = "RESERVE BANK STAFF QUARTERS SCHOOL";
   const MOTO = "EDUCATE - ENRICH - EMPOWER";
   const [sidemenu, setsidemenu] = useState(false);
   const sidemenuRef = useRef(null);
+  const menuVariants = {
+    hidden: { opacity: 0, y: -20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { type: "spring", stiffness: 120, damping: 12 },
+    },
+    exit: { opacity: 0, y: -20, transition: { duration: 0.2 } },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: (i) => ({
+      opacity: 1,
+      x: 0,
+      transition: { delay: i * 0.1, type: "spring", stiffness: 100 },
+    }),
+  };
+
+  const menuItems = [
+    {
+      name: "Dashboard",
+      path: role ? "/TDASHBOARD" : "/PDASHBOARD",
+      icon: <AiFillDashboard />,
+    },
+    classSection && {
+      name: "Upload Marks",
+      path: "/marksUpload",
+      icon: <GrUpgrade />,
+    },
+    classSection && {
+      name: "Manage Students",
+      path: "/studentmanage",
+      icon: <FaChildren />,
+    },
+    classSection && {
+      name: "Update Marks",
+      path: "/UpdateMarks",
+      icon: <FaChildren />,
+    },
+    isAdmin === 1 && {
+      name: "Manage Teachers",
+      path: "/teachermanage",
+      icon: <FaChalkboardTeacher />,
+    },
+    {
+      name: "Sign Out",
+      action: () => {
+        localStorage.removeItem("token");
+        window.location.reload();
+      },
+      icon: <FaSignOutAlt />,
+      hoverClass: "hover:bg-red-400",
+    },
+  ].filter(Boolean); // Remove false/undefined items
 
   return (
     <div className="relative w-full h-screen flex flex-col gap-2">
@@ -40,129 +98,66 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
             }}
             className="hover:text-gray-500 hover:scale-110"
           />
-          {sidemenu && (
-            <div
-              className="menu absolute mt-2 flex flex-col align-middle items-center justify-center border-2 
-            border-gray text-sm lg:text-lg rounded-lg rounded-tr-none bg-white right-5 min-w-60 gap-1"
-              ref={sidemenuRef}
-            >
-              <div
-                className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 
-             hover:bg-violet-400 hover:text-white hover:cursor-pointer 
-             ${
-               window.location.pathname === "/TDASHBOARD" ||
-               window.location.pathname === "/PDASHBOARD"
-                 ? "bg-violet-400 text-white"
-                 : "bg-white"
-             }`}
-                onClick={() => {
-                  setsidemenu(false);
-                  window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
-                }}
+
+          <AnimatePresence>
+            {sidemenu && (
+              <motion.div
+                className="menu absolute mt-2 flex flex-col align-middle items-center justify-center border-2 
+            border-gray text-sm lg:text-lg rounded-lg rounded-tr-none bg-white right-5 min-w-60 gap-1 shadow-lg"
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                variants={menuVariants}
+                onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside
               >
-                <AiFillDashboard />
-                DashBoard
-              </div>
-              {classSection && classSection !== null && (
-                <div
-                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
-                     hover:bg-violet-400 hover:text-white hover:cursor-pointer 
-                     ${
-                       window.location.pathname === "/marksUpload"
-                         ? "bg-violet-400 text-white"
-                         : "bg-white"
-                     }`}
-                  onClick={() => {
-                    setsidemenu(false);
-                    window.location.href = "/marksUpload";
-                  }}
-                >
-                  <GrUpgrade />
-                  Upload Marks
-                </div>
-              )}
-              {classSection && classSection !== null && (
-                <div
-                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
-                  hover:bg-violet-400 hover:text-white hover:cursor-pointer 
+                <motion.div className="p-0 flex flex-col w-full">
+                  {menuItems.map((item, index) => (
+                    <motion.div
+                      key={item.name}
+                      className={`flex items-center align-middle gap-2 w-full p-3 pl-4 pr-4 
+                  hover:bg-violet-100 hover:text-violet-800 hover:cursor-pointer 
                   ${
-                    window.location.pathname === "/studentmanage"
+                    window.location.pathname === item.path
                       ? "bg-violet-400 text-white"
                       : "bg-white"
-                  }`}
-                  onClick={() => {
-                    setsidemenu(false);
-                    window.location.href = "/studentmanage";
-                  }}
-                >
-                  <FaChildren />
-                  Manage Students
-                </div>
-              )}
-              {classSection && classSection !== null && (
-                <div
-                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
-                  hover:bg-violet-400 hover:text-white hover:cursor-pointer 
-                  ${
-                    window.location.pathname === "/UpdateMarks"
-                      ? "bg-violet-400 text-white"
-                      : "bg-white"
-                  }`}
-                  onClick={() => {
-                    setsidemenu(false);
-                    window.location.href = "/UpdateMarks";
-                  }}
-                >
-                  <FaChildren />
-                  Update Marks
-                </div>
-              )}
-              {isAdmin === 1 && (
-                <div
-                  className={`flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4
-                  hover:bg-violet-400 hover:text-white hover:cursor-pointer 
-                  ${
-                    window.location.pathname === "/teachermanage"
-                      ? "bg-violet-400 text-white"
-                      : "bg-white"
-                  }`}
-                  onClick={() => {
-                    setsidemenu(false);
-                    window.location.href = "/teachermanage";
-                  }}
-                >
-                  <FaChalkboardTeacher />
-                  Manage teachers
-                </div>
-              )}
-              <div
-                className="flex items-center align-middle gap-2 w-full p-2 pl-4 
-                  pr-4 hover:bg-red-400 hover:text-white hover:cursor-pointer"
-                onClick={() => {
-                  setsidemenu(false);
-                  localStorage.removeItem("token");
-                  window.location.reload();
-                }}
-              >
-                <FaSignOutAlt />
-                Sign Out
-              </div>
-              <div
-                className="flex items-center align-middle gap-2 w-full p-2 pl-4 
-                  pr-4 text-sm text-black"
-              >
-                SignInAS:
-                <span className="ml-1 font-bold flex justify-center align-middle items-center">
-                  {username}
-                </span>
-                <span className="ml-auto text-xl hover:scale-110 hover:bg-gray-100 rounded-2xl">
-                  <MdOutlineLockReset
-                    onClick={() => (window.location.href = "/PassChange")}
-                  />
-                </span>
-              </div>
-            </div>
-          )}
+                  } ${item.hoverClass || ""}`}
+                      onClick={() => {
+                        setsidemenu(false);
+                        if (item.action) {
+                          item.action();
+                        } else {
+                          navigate(item.path);
+                        }
+                      }}
+                      variants={itemVariants}
+                      custom={index}
+                      initial="hidden"
+                      animate="visible"
+                      exit="hidden"
+                    >
+                      {item.icon}
+                      {item.name}
+                    </motion.div>
+                  ))}
+
+                  {/* Signed-in User Info */}
+                  <motion.div
+                    className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 text-sm text-black"
+                    variants={itemVariants}
+                    custom={menuItems.length}
+                  >
+                    SignIn AS:{" "}
+                    <span className="ml-1 font-bold">{username}</span>
+                    <span className="ml-auto text-xl hover:scale-110 hover:bg-gray-100 rounded-2xl">
+                      <MdOutlineLockReset
+                        onClick={() => navigate("/PassChange")}
+                      />
+                    </span>
+                  </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
       {/* desktop nav */}
@@ -171,114 +166,34 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
           className="w-[25%] hidden lg:flex flex-col max-h-full border-2 border-gray-200 m-4 
         shadow-[0_3px_10px_rgb(0,0,0,0.2)] rounded-xl gap-3"
         >
-          <div
-            className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
-             hover:bg-violet-400 hover:text-white hover:cursor-pointer
-             ${
-               window.location.pathname === "/TDASHBOARD" ||
-               window.location.pathname === "/PDASHBOARD"
-                 ? "bg-violet-400 text-white"
-                 : "bg-white"
-             }`}
-            onClick={() => {
-              window.location.href = role ? "/TDASHBOARD" : "/PDASHBOARD";
-            }}
-          >
-            <AiFillDashboard />
-            DashBoard
-          </div>
-          {classSection && classSection !== null && (
+          {menuItems.map((item, index) => (
             <div
+              key={index}
               className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
-              hover:bg-violet-400 hover:text-white hover:cursor-pointer
+              hover:bg-violet-100 hover:text-violet-800 hover:cursor-pointer transition-all
               ${
-                window.location.pathname === "/marksUpload"
+                window.location.pathname === item.path
                   ? "bg-violet-400 text-white"
                   : "bg-white"
-              }`}
+              } ${item.hoverClass || ""}`}
               onClick={() => {
-                setsidemenu(false);
-                window.location.href = "/marksUpload";
+                if (item.action) {
+                  item.action();
+                } else {
+                  navigate(item.path);
+                }
               }}
             >
-              <GrUpgrade />
-              Upload Marks
+              {item.icon}
+              {item.name}
             </div>
-          )}
-          {classSection && classSection !== null && (
-            <div
-              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
-              hover:bg-violet-400 hover:text-white hover:cursor-pointer
-              ${
-                window.location.pathname === "/studentmanage"
-                  ? "bg-violet-400 text-white"
-                  : "bg-white"
-              }`}
-              onClick={() => {
-                window.location.href = "/studentmanage";
-              }}
-            >
-              <FaChildren />
-              Manage Students
-            </div>
-          )}
-          {classSection && classSection !== null && (
-            <div
-              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
-              hover:bg-violet-400 hover:text-white hover:cursor-pointer
-              ${
-                window.location.pathname === "/UpdateMarks"
-                  ? "bg-violet-400 text-white"
-                  : "bg-white"
-              }`}
-              onClick={() => {
-                window.location.href = "/UpdateMarks";
-              }}
-            >
-              <FaChildren />
-              Update Marks
-            </div>
-          )}
-          {isAdmin === 1 && (
-            <div
-              className={`flex items-center align-middle gap-2 w-full p-4 rounded-xl
-              hover:bg-violet-400 hover:text-white hover:cursor-pointer
-              ${
-                window.location.pathname === "/teachermanage"
-                  ? "bg-violet-400 text-white"
-                  : "bg-white"
-              }`}
-              onClick={() => {
-                window.location.href = "/teachermanage";
-              }}
-            >
-              <FaChalkboardTeacher />
-              Manage teachers
-            </div>
-          )}
-          <div
-            className="flex items-center align-middle gap-2 w-full p-4   text-lg rounded-xl
-                 hover:bg-red-400 hover:text-white hover:cursor-pointer"
-            onClick={() => {
-              localStorage.removeItem("token");
-              window.location.reload();
-            }}
-          >
-            <FaSignOutAlt />
-            Sign Out
-          </div>
-          <div
-            className="flex items-center align-middle gap-2 w-full p-2 pl-4 
-                  pr-4 text-sm text-black mt-auto"
-          >
-            SignInAS:
-            <span className="ml-1 font-bold flex justify-center align-middle items-center">
-              {username}
-            </span>
+          ))}
+
+          {/* Signed-in User Info */}
+          <div className="flex items-center align-middle gap-2 w-full p-2 pl-4 pr-4 text-sm text-black mt-auto">
+            SignIn AS: <span className="ml-1 font-bold">{username}</span>
             <span className="ml-auto text-xl hover:scale-110 hover:bg-gray-100 rounded-2xl">
-              <MdOutlineLockReset
-                onClick={() => (window.location.href = "/PassChange")}
-              />
+              <MdOutlineLockReset onClick={() => navigate("/PassChange")} />
             </span>
           </div>
         </div>

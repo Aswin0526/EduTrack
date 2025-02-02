@@ -7,6 +7,7 @@ import Layout from "../Components/Layout";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
+import Popup from "../Components/Popup";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
@@ -475,150 +476,128 @@ const TeacherManage = () => {
                         </div>
                       </>
                     )}
-                    {showPopup && (
-                      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                        <div className="bg-white w-11/12 md:w-9/12 lg:w-3/4 max-h-[80vh]  rounded-xl shadow-lg">
-                          {/* Header with Close Button */}
-                          <div className="flex justify-between items-center p-4 rounded-tl-xl rounded-tr-xl bg-violet-800 text-white">
-                            <h2 className="text-xl font-semibold">
-                              Teacher Data
-                            </h2>
-                            <button
-                              onClick={() => {
-                                setShowPopup(false);
-                              }}
-                              className="text-lg font-bold hover:text-red-300 transition"
-                            >
-                              &times;
-                            </button>
-                          </div>
 
-                          {/* Results Section */}
-                          <div className="p-6 max-h-[70vh] overflow-y-auto">
-                            <div className="flex justify-center align-middle items-center">
-                              <TableContainer
-                                component={Paper}
-                                className="border-2 border-gray-200"
-                                sx={{
-                                  width: "100%",
-                                  maxWidth: "900px",
-                                }}
-                              >
-                                <Table aria-label="simple table">
-                                  <TableHead>
-                                    <TableRow>
-                                      <TableCell
+                    <Popup
+                      title="Teachers Database"
+                      visible={showPopup}
+                      setvisible={setShowPopup}
+                    >
+                      {showPopup && (
+                        <div className="flex justify-center align-middle items-center">
+                          <TableContainer
+                            component={Paper}
+                            className="border-2 border-gray-200"
+                            sx={{
+                              width: "100%",
+                              maxWidth: "900px",
+                            }}
+                          >
+                            <Table aria-label="simple table">
+                              <TableHead>
+                                <TableRow>
+                                  <TableCell
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    ID
+                                  </TableCell>
+                                  <TableCell
+                                    align="left"
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    Username
+                                  </TableCell>
+                                  <TableCell
+                                    align="left"
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    TeacherName
+                                  </TableCell>
+                                  <TableCell
+                                    align="left"
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    Role
+                                  </TableCell>
+                                  <TableCell
+                                    align="left"
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    ClassSection
+                                  </TableCell>
+                                  <TableCell
+                                    align="left"
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    ClassesHandled
+                                  </TableCell>
+                                  <TableCell
+                                    align="left"
+                                    sx={{
+                                      fontWeight: 800,
+                                      fontSize: 16,
+                                    }}
+                                  >
+                                    isAdmin
+                                  </TableCell>
+                                </TableRow>
+                              </TableHead>
+                              <TableBody className="">
+                                {teachersData &&
+                                  teachersData.map((item, index) => {
+                                    return (
+                                      <TableRow
                                         sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
+                                          "&:last-child td, &:last-child th": {
+                                            border: 0,
+                                          },
                                         }}
                                       >
-                                        ID
-                                      </TableCell>
-                                      <TableCell
-                                        align="left"
-                                        sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
-                                        }}
-                                      >
-                                        Username
-                                      </TableCell>
-                                      <TableCell
-                                        align="left"
-                                        sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
-                                        }}
-                                      >
-                                        TeacherName
-                                      </TableCell>
-                                      <TableCell
-                                        align="left"
-                                        sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
-                                        }}
-                                      >
-                                        Role
-                                      </TableCell>
-                                      <TableCell
-                                        align="left"
-                                        sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
-                                        }}
-                                      >
-                                        ClassSection
-                                      </TableCell>
-                                      <TableCell
-                                        align="left"
-                                        sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
-                                        }}
-                                      >
-                                        ClassesHandled
-                                      </TableCell>
-                                      <TableCell
-                                        align="left"
-                                        sx={{
-                                          fontWeight: 800,
-                                          fontSize: 16,
-                                        }}
-                                      >
-                                        isAdmin
-                                      </TableCell>
-                                    </TableRow>
-                                  </TableHead>
-                                  <TableBody className="">
-                                    {teachersData &&
-                                      teachersData.map((item, index) => {
-                                        return (
-                                          <TableRow
-                                            sx={{
-                                              "&:last-child td, &:last-child th":
-                                                {
-                                                  border: 0,
-                                                },
-                                            }}
-                                          >
-                                            <TableCell>{item.id}</TableCell>
-                                            <TableCell>
-                                              {item.username}
-                                            </TableCell>
-                                            <TableCell>
-                                              {item.ct_name}
-                                            </TableCell>
-                                            <TableCell>{item.roles}</TableCell>
-                                            <TableCell>
-                                              {item.classSection === "" ||
-                                              item.classSection === null
-                                                ? "N/A"
-                                                : item.classSection}
-                                            </TableCell>
-                                            <TableCell>
-                                              {item.classesHandled === "" ||
-                                              item.classesHandled === null
-                                                ? "N/A"
-                                                : item.classesHandled}
-                                            </TableCell>
-                                            <TableCell>
-                                              {item.isAdmin === 0
-                                                ? "NO"
-                                                : "YES"}
-                                            </TableCell>
-                                          </TableRow>
-                                        );
-                                      })}
-                                  </TableBody>
-                                </Table>
-                              </TableContainer>
-                            </div>
-                          </div>
+                                        <TableCell>{item.id}</TableCell>
+                                        <TableCell>{item.username}</TableCell>
+                                        <TableCell>{item.ct_name}</TableCell>
+                                        <TableCell>{item.roles}</TableCell>
+                                        <TableCell>
+                                          {item.classSection === "" ||
+                                          item.classSection === null
+                                            ? "N/A"
+                                            : item.classSection}
+                                        </TableCell>
+                                        <TableCell>
+                                          {item.classesHandled === "" ||
+                                          item.classesHandled === null
+                                            ? "N/A"
+                                            : item.classesHandled}
+                                        </TableCell>
+                                        <TableCell>
+                                          {item.isAdmin === 0 ? "NO" : "YES"}
+                                        </TableCell>
+                                      </TableRow>
+                                    );
+                                  })}
+                              </TableBody>
+                            </Table>
+                          </TableContainer>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </Popup>
                   </div>
                 )}
               </div>
