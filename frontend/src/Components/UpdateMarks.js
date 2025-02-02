@@ -62,6 +62,7 @@ function UpdateMarks() {
                 "totalMarks",
                 "passMarks",
                 "obtainedMarks",
+                "id",
               ].includes(key)
           );
           setSubjectFields(subjectKeys);

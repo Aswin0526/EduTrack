@@ -184,7 +184,7 @@ def view_results():
 
         # Fetch student details by roll number
         cursor = mysql.connection.cursor()
-        query = f"SELECT * FROM {table_name} WHERE rollno = %s"
+        query = f"SELECT * FROM {table_name} WHERE id = %s"
         cursor.execute(query, (rollno,))
         result1 = cursor.fetchone()
         cursor.close()

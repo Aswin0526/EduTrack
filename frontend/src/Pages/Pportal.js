@@ -12,6 +12,7 @@ function Pportal() {
   const [data, setdata] = useState();
   const [indGraphs, setIndGraphs] = useState("");
   // new logic for fetching students initial data
+  console.log(data);
   useEffect(() => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
@@ -92,7 +93,14 @@ function Pportal() {
   };
 
   const rearrangeData = (data) => {
-    const fixedKeys = ["rollno", "name", "Rank", "totalMarks", "obtainedMarks"];
+    const fixedKeys = [
+      "id",
+      "rollno",
+      "name",
+      "Rank",
+      "totalMarks",
+      "obtainedMarks",
+    ];
 
     // Separate fixed keys and subjects
     const fixedData = {};
@@ -174,6 +182,9 @@ function Pportal() {
                     <p>
                       <strong className="text-gray-700">Student Name:</strong>{" "}
                       {data.name}
+                    </p>
+                    <p>
+                      <strong className="text-gray-700">Id:</strong> {data.id}
                     </p>
                     <p>
                       <strong className="text-gray-700">Roll Number:</strong>{" "}

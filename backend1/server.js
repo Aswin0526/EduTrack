@@ -524,7 +524,7 @@ app.post("/Plogin", (req, res) => {
 
   // Query the dynamically constructed table
   const query = `
-    SELECT username, password, name, fathername, mothername, rollno, email 
+    SELECT id,username, password, name, fathername, mothername, rollno, email 
     FROM ?? 
     WHERE username = ? AND id = ?
   `;
@@ -558,6 +558,7 @@ app.post("/Plogin", (req, res) => {
       // Generate JWT token with additional info
       const token = jwt.sign(
         {
+          id: user.id,
           username: user.username,
           name: user.name,
           fathername: user.fathername,
@@ -585,7 +586,7 @@ app.post("/get-students", (req, res) => {
   console.log(className, section);
   const tableName = `${className}${section}_students`;
 
-  const query = `SELECT rollno, name, fathermno, email FROM ${tableName}`;
+  const query = `SELECT id,rollno, name, fathermno, email FROM ${tableName}`;
 
   connection.query(query, (err, results) => {
     if (err) {
@@ -615,6 +616,7 @@ app.post("/upload-marks", (req, res) => {
   // Create the table query
   const createTableQuery = `
     CREATE TABLE IF NOT EXISTS \`${tableName}\` (
+      id int unique not null,
       rollno INT PRIMARY KEY,
       name VARCHAR(255),
       fathermno VARCHAR(10),
@@ -637,13 +639,14 @@ app.post("/upload-marks", (req, res) => {
 
     // Prepare the data for insertion
     const insertDataQuery = `
-      INSERT INTO \`${tableName}\` (rollno, name, fathermno, email, totalMarks,PassMarks, obtainedMarks, ${SUBJECTS.join(
+      INSERT INTO \`${tableName}\` (id,rollno, name, fathermno, email, totalMarks,PassMarks, obtainedMarks, ${SUBJECTS.join(
       ", "
     )})
       VALUES ?
     `;
 
     const studentData = STUDENTS.map((student) => [
+      student.id,
       student.rollno,
       student.name,
       student.fathermno,
@@ -856,11 +859,7 @@ const dateFormat = (date) => {
 };
 const assignSequentialIDs = (data) => {
   // Extract existing IDs and find the maximum
-  const existingIDs = data.filter((item) => item.id).map((item) => item.id);
-  const maxID = Math.max(...existingIDs, 1); // Default to 0 if no IDs are found
-
-  let nextID = maxID + 1; // Start assigning IDs from the next available number
-
+  let nextID = Math.max(0, ...data.map((item) => item.id || 0)) + 1;
   return data.map((item) => {
     if (!item.id) {
       // Assign a new ID to rows without an existing ID

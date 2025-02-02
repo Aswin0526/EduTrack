@@ -3,6 +3,10 @@ import Layout from "../Components/Layout";
 import axios from "axios";
 import "./StudentManage.css";
 import { FaTrash } from "react-icons/fa";
+import { FaAngleUp } from "react-icons/fa";
+import { FaAngleDown } from "react-icons/fa";
+import { GrClear } from "react-icons/gr";
+import { IoMdAddCircle } from "react-icons/io";
 
 const StudentManage = () => {
   const [data, setdata] = useState();
@@ -330,7 +334,7 @@ const StudentManage = () => {
       <Layout>
         <div className="flex flex-col  items-center p-7 lg:p-10">
           <div className="flex flex-col w-full gap-3 mr-auto">
-            <div className="flex  items-center gap-3">
+            <div className="flex flex-wrap  items-center gap-3">
               <div className="">
                 <h1 className="text-violet-800 text-3xl font-bold mr-auto">
                   Student Manager
@@ -351,11 +355,12 @@ const StudentManage = () => {
                  ml-auto hover:text-violet-800 flex justify-center align-middle items-center gap-1"
                   onClick={() => handleAdd()}
                 >
+                  <IoMdAddCircle />
                   Add Student
                 </button>
               )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 className={`rounded-xl p-3 flex justify-center items-center gap-1 ${
                   CurrRow || CurrRow === 0
@@ -367,6 +372,7 @@ const StudentManage = () => {
                 }}
                 disabled={CurrRow === undefined}
               >
+                <FaAngleUp />
                 Insert Above
               </button>
               <button
@@ -380,6 +386,7 @@ const StudentManage = () => {
                 }}
                 disabled={CurrRow === undefined}
               >
+                <FaAngleDown />
                 Insert Below
               </button>
               <button
@@ -393,6 +400,7 @@ const StudentManage = () => {
                 }}
                 disabled={CurrRow === undefined}
               >
+                <GrClear />
                 Clear Selection
               </button>
             </div>

@@ -71,20 +71,23 @@ function UploadMarks({ CLASS, SECTION }) {
         className: CLASS,
         section: SECTION,
       });
-      const studentData = response.data.map((student) => ({
-        rollno: student.rollno,
-        name: student.name,
-        fathermno: student.fathermno,
-        email: student.email,
-        marks: subjectInputs.map(() => 0), // Initialize marks for each subject
-      }));
-      setTableData(studentData);
+      if (response.data) {
+        const studentData = response.data.map((student) => ({
+          id: student.id,
+          rollno: student.rollno,
+          name: student.name,
+          fathermno: student.fathermno,
+          email: student.email,
+          marks: subjectInputs.map(() => 0), // Initialize marks for each subject
+        }));
+        setTableData(studentData);
+      }
     } catch (error) {
       console.error("Error fetching student data:", error);
       alert("Failed to fetch student data. Please check the backend server.");
     }
   };
-
+  console.log(tableData);
   const handleRowChange = (index, field, value, subjectIndex) => {
     const updatedData = [...tableData];
     if (field === "marks") {
@@ -114,6 +117,7 @@ function UploadMarks({ CLASS, SECTION }) {
     preparedData = {
       ...preparedData,
       students: tableData.map((row) => ({
+        id: row.id,
         rollno: row.rollno,
         name: row.name,
         fathermno: row.fathermno,
