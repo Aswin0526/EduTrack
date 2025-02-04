@@ -288,7 +288,7 @@ def eda():
             return jsonify({"error": "The table does not have enough columns"}), 400
 
         # Slice to get the subject columns (from 8th column onward)
-        subject_columns = columns[7:]  # From the 8th column to the end
+        subject_columns = columns[8:]  # From the 8th column to the end
 
         # Initialize the graphs array
         graphs = []
@@ -449,8 +449,10 @@ def get_marks():
         columns = cursor.fetchall()
 
         # Extract subject names and marks (from 8th column onward)
-        subject_names = [col[0] for col in columns[7:]]
-        marks = list(result[7:])
+        subject_names = [col[0] for col in columns[8:]]
+        marks = list(result[8:])
+
+        print(subject_names,marks)
 
         # Set global font properties for bold text
         plt.rc('font', size=14, weight='bold')  # Increase font size and set bold
@@ -471,7 +473,7 @@ def get_marks():
         plt.close()
 
         # 2. Second Graph: Student vs Class Average
-        class_avg_query = f"SELECT {', '.join([col[0] for col in columns[7:]])} FROM {table_name}"
+        class_avg_query = f"SELECT {', '.join([col[0] for col in columns[8:]])} FROM {table_name}"
         cursor.execute(class_avg_query)
         class_data = cursor.fetchall()
         class_averages = [sum(col) / len(class_data) for col in zip(*class_data)]
@@ -495,7 +497,7 @@ def get_marks():
         plt.close()
 
         # 3. Third Graph: Student Marks vs Highest Marks in Class
-        highest_marks_query = f"SELECT {', '.join([col[0] for col in columns[7:]])} FROM {table_name}"
+        highest_marks_query = f"SELECT {', '.join([col[0] for col in columns[8:]])} FROM {table_name}"
         cursor.execute(highest_marks_query)
         class_data = cursor.fetchall()
         highest_marks = [max(col) for col in zip(*class_data)]
