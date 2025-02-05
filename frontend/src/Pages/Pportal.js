@@ -73,6 +73,7 @@ function Pportal() {
         "http://localhost:4060/view-results",
         requestData
       );
+      console.log(response.data);
       setResultData(rearrangeData(response.data.results));
     } catch (error) {
       console.error("Error fetching results:", error);
@@ -162,7 +163,7 @@ function Pportal() {
   }, [showPopup]);
 
   // fetchIndAnalytics();
-
+  console.log(resultData);
   return (
     <>
       {data && (
