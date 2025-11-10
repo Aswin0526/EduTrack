@@ -1,0 +1,49 @@
+const bcrypt = require("bcryptjs");
+const mysql = require("mysql2");
+require("dotenv").config();
+
+const connection = mysql.createConnection({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT,
+});
+
+console.log(process.env.DB_PASSWORD);
+
+connection.connect((err) => {
+  if (err) throw err;
+  console.log("Connected to the database!");
+
+  connection.query(
+    "SELECT id,password FROM 11a_students",
+    async (err, users) => {
+      if (err) throw err;
+
+      for (const user of users) {
+        const password = user.password;
+
+        // Check if the password is already hashed
+        const isHashed =
+          password.startsWith("$2a$") || password.startsWith("$2b$");
+
+        if (!isHashed) {
+          const hashedPassword = await bcrypt.hash(password, 10); // Hash the plaintext password
+          connection.query(
+            "UPDATE 11a_students SET password = ? WHERE id = ?",
+            [hashedPassword, user.id],
+            (err) => {
+              if (err) throw err;
+              console.log(`Password for user ${user.id} hashed successfully!`);
+            }
+          );
+        } else {
+          console.log(`Password for user ${user.id} is already hashed.`);
+        }
+      }
+      console.log("Password hashing process completed!");
+      connection.end();
+    }
+  );
+});

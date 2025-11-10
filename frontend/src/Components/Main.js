@@ -11,6 +11,8 @@ function Main({ CLASS, SECTION }) {
   const [exam, setExam] = useState("");
   const [inputKey, setInputKey] = useState(0);
 
+  console.log(CLASS, SECTION);
+
   const expectedHeaders = [
     "SNO",
     "ROLLNO",
@@ -18,12 +20,17 @@ function Main({ CLASS, SECTION }) {
     "FATHERNAME",
     "MOTHERNAME",
     "FATHERMNO",
+    "MOTHERMNO",
     "EMAIL",
     "SCIENCE",
     "MATHS",
     "L1",
     "L2",
     "SOCIALSTUDIES",
+    "PASSMARK",
+    "OBTAINEDMARK",
+    "TOTALMARK",
+    "ATTENDANCE",
   ];
 
   const validateRow = (row, i) => {
@@ -35,13 +42,18 @@ function Main({ CLASS, SECTION }) {
       { column: "STUDENTNAME", type: "string" },
       { column: "FATHERNAME", type: "string" },
       { column: "MOTHERNAME", type: "string" },
-      { column: "FATHERMNO", type: "string" },
+      { column: "FATHERMNO", type: "number", length: 10 },
+      { column: "MOTHERMNO", type: "number", length: 10 },
       { column: "EMAIL", type: "string" },
       { column: "SCIENCE", type: "number" },
       { column: "MATHS", type: "number" },
       { column: "L1", type: "number" },
       { column: "L2", type: "number" },
       { column: "SOCIALSTUDIES", type: "number" },
+      { column: "PASSMARK", type: "number" },
+      { column: "OBTAINEDMARK", type: "number" },
+      { column: "TOTALMARK", type: "number" },
+      { column: "ATTENDANCE", type: "number" },
     ];
 
     expectedTypes.forEach((field, index) => {
@@ -55,6 +67,12 @@ function Main({ CLASS, SECTION }) {
           errors.push(
             `${field.column} should be a valid number in column ${index + 1}`
           );
+        } else if (field.length && String(value).length !== field.length) {
+          errors.push(
+            `${field.column} should be ${field.length} digits long in column ${
+              index + 1
+            }`
+          );
         }
       } else if (field.type === "string" && typeof value !== "string") {
         errors.push(
@@ -63,8 +81,8 @@ function Main({ CLASS, SECTION }) {
       }
     });
 
-    if (row.length > expectedHeaders.length) {
-      errors.push(`row ${i + 1} exceeds the expected count`);
+    if (row.length > expectedTypes.length) {
+      errors.push(`row ${i + 1} exceeds the expected column count`);
     }
 
     return errors;
@@ -85,7 +103,11 @@ function Main({ CLASS, SECTION }) {
         const workbook = XLSX.read(data, { type: "array" });
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+        let rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+        // // Remove empty rows by reassigning rows
+        // rows = rows.slice(2);
+
         console.log(rows);
 
         if (!rows || rows.length < 3) {
@@ -133,10 +155,18 @@ function Main({ CLASS, SECTION }) {
           setInputKey((prev) => prev + 1);
           return;
         }
-
+        const rollNoSet = new Set();
         let dataErrors = [];
         for (let i = 2; i < rows.length; i++) {
           const row = rows[i];
+          const rollNo = row[1];
+
+          if (rollNoSet.has(rollNo)) {
+            dataErrors.push(`Duplicate ROLLNO found in row ${i + 1}`);
+          } else {
+            rollNoSet.add(rollNo);
+          }
+
           const rowErrors = validateRow(row, i);
 
           if (rowErrors.length > 0) {

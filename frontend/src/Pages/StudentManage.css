@@ -1,0 +1,9 @@
+#mno::-webkit-inner-spin-button,
+#mno::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#mno {
+  -moz-appearance: textfield; /* For Firefox */
+}

@@ -3,66 +3,20 @@ import "./Login.css";
 import logo from "../assets/logo.png";
 import { useNavigate } from "react-router-dom";
 
-function Login({handleLogin}) {
+function Login({ handleLogin }) {
+  const Navigate = useNavigate();
 
-  const navigate = useNavigate();
-
-  const [CTL, setCTL] = useState(true);
-  const [TL, setTL] = useState(false);
+  const [TL, setTL] = useState(true);
   const [PL, setPL] = useState(false);
 
-  const handleB1 = () => {
-    setCTL(true);
-    setTL(false);
-    setPL(false);
-  };
-
   const handleB2 = () => {
-    setCTL(false);
     setTL(true);
     setPL(false);
   };
 
   const handleB3 = () => {
-    setCTL(false);
     setTL(false);
     setPL(true);
-  };
-
-  const CT_username = useRef();
-  const CT_password = useRef();
-
-  const handleSubmitCT = async (e) => {
-    e.preventDefault();
-    const CT_USERNAME = CT_username.current.value;
-    const CT_PASSWORD = CT_password.current.value;
-
-    try {
-      const response = await fetch("http://localhost:5000/CTlogin", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: CT_USERNAME,
-          password: CT_PASSWORD,
-        }),
-      });
-
-      const data = await response.json();
-      if (response.ok) {
-        alert("Login successful!");
-        handleLogin();
-        const CLASS = data.class;
-        const SECTION = data.section;
-        navigate("/CTDashboard", { state: { CLASS, SECTION } });
-      } else {
-        alert(`Login failed: ${data}`);
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      alert("There was an error with the login process.");
-    }
   };
 
   const T_username = useRef();
@@ -72,6 +26,7 @@ function Login({handleLogin}) {
     e.preventDefault();
     const T_USERNAME = T_username.current.value;
     const T_PASSWORD = T_password.current.value;
+    console.log(T_USERNAME, T_PASSWORD);
 
     try {
       const response = await fetch("http://localhost:5000/Tlogin", {
@@ -85,29 +40,98 @@ function Login({handleLogin}) {
         }),
       });
 
-      const data = await response.text();
-      if (response.ok) {
-        alert("Login successful!");
+      const data = await response.json();
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = "/TDASHBOARD";
       } else {
-        alert(`Login failed: ${data}`);
+        alert(`Login failed: ${data.message}`);
       }
     } catch (error) {
-      console.error("Error:", error);
+      console.error("Error:", error.message);
       alert("There was an error with the login process.");
     }
   };
 
+  const P_username = useRef();
+  const P_password = useRef();
+  //commenting out old login logic (aswin)
+  // const handleSubmitP = async (e) => {
+  //   e.preventDefault();
+  //   const P_USERNAME = P_username.current.value;
+  //   const P_PASSWORD = P_password.current.value;
+
+  //   try {
+  //     const response = await fetch("http://localhost:4060/Plogin", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         username: P_USERNAME,
+  //         password: P_PASSWORD,
+  //       }),
+  //     });
+
+  //     const data = await response.json();
+  //     console.log(data);
+  //     if (data.message === "Login successful") {
+  //       const user_data = data.userdata;
+  //       console.log(user_data);
+  //       Navigate("/PDASHBOARD", {
+  //         state: {
+  //           student_name: user_data.student_name,
+  //           username: user_data.username,
+  //           roll_no: user_data.roll_no,
+  //           student_class: user_data.student_class,
+  //           section: user_data.section,
+  //         },
+  //       });
+  //     } else {
+  //       alert("Login failed");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error:", error.message);
+  //     alert("There was an error with the login process.");
+  //   }
+  // };
+  const handleSubmitP = async (e) => {
+    e.preventDefault();
+    const P_USERNAME = P_username.current.value;
+    const P_PASSWORD = P_password.current.value;
+
+    try {
+      const response = await fetch("http://localhost:5000/Plogin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: P_USERNAME,
+          password: P_PASSWORD,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = "/PDASHBOARD";
+      } else {
+        alert(`Login failed: ${data.message}`);
+      }
+    } catch (error) {
+      console.error("Error:", error.message);
+      alert("There was an error with the login process.");
+    }
+  };
   return (
     <div className="nav">
       <div className="logincard">
         <div className="logo">
-          <img src={logo} alt="Logo" />
+          <img className="bg-black-500 w-32 h-30 p-2 rounded-lg" alt="Logo" />
         </div>
 
         <div className="buttons">
-          <button className={`b1 ${CTL ? "change" : ""}`} onClick={handleB1}>
-            CTL
-          </button>
           <button className={`b2 ${TL ? "change" : ""}`} onClick={handleB2}>
             TL
           </button>
@@ -117,27 +141,6 @@ function Login({handleLogin}) {
         </div>
 
         <div className="links">
-          <div className={`l1 ${CTL ? "" : "hidden"}`}>
-            <h5>Class Teacher Login</h5>
-            <form onSubmit={handleSubmitCT}>
-              <input
-                ref={CT_username}
-                type="text"
-                name="username"
-                placeholder="Username*"
-                required
-              />
-              <input
-                type="password"
-                ref={CT_password}
-                name="pass"
-                placeholder="Password*"
-                required
-              />
-              <input type="submit" value="Login" />
-            </form>
-          </div>
-
           <div className={`l2 ${TL ? "" : "hidden"}`}>
             <h5>Teacher's Login</h5>
             <form onSubmit={handleSubmitT}>
@@ -161,14 +164,16 @@ function Login({handleLogin}) {
 
           <div className={`l3 ${PL ? "" : "hidden"}`}>
             <h5>Parent's Login</h5>
-            <form>
+            <form onSubmit={handleSubmitP}>
               <input
+                ref={P_username}
                 type="text"
                 name="username"
                 placeholder="Username*"
                 required
               />
               <input
+                ref={P_password}
                 type="password"
                 name="pass"
                 placeholder="Password*"
