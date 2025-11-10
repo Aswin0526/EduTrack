@@ -22,7 +22,7 @@ load_dotenv()
 
 app = Flask(__name__)
 
-# Enable CORS and restrict to localhost:5000
+
 CORS(app, origins=["http://localhost:3000"])
 
 # print(os.getenv('DB_HOST'),os.getenv('DB_USER'),os.getenv('DB_PASSWORD'),os.getenv('DB_NAME'),os.getenv('DB_PORT'))
@@ -159,9 +159,9 @@ def exams():
 @app.route('/view-results', methods=['POST'])
 def view_results():
     data = request.json
-    print(data)
+
     class_section_roll = data['username'].split('_')  # Splits '12A_1' into ['12A', '1']
-    student_class = class_section_roll[0][:-1]  # Extract class (excluding the last character)
+    student_class = class_section_roll[0][:-1].lower()  # Extract class (excluding the last character)
     section = data.get('section')        # Extract section (last character of class_section_roll[0])
     rollno = class_section_roll[1] 
     exam = data.get('exam')
@@ -171,7 +171,8 @@ def view_results():
 
     try:
         # Generate dynamic table name
-        table_name = f"EXAM_{exam}_{student_class}{section}"
+        table_name = f"exam_{exam}_{student_class}{section}".lower()
+        print(table_name)
         # print(f"Table Name: {table_name}, Roll No: {rollno}")
 
         # Get column names from the table schema
@@ -236,8 +237,8 @@ def view_results():
 def get_student_data():
     data = request.json
     student_id = data.get('studentId')
-    student_class = data.get('studentClass')
-
+    student_class = data.get('studentClass').lower()
+    print(student_id, student_class)
     if not student_id or not student_class:
         return jsonify({"error": "Student ID and Student Class are required"}), 400
 
@@ -428,7 +429,7 @@ def eda():
 @app.route('/getIndAnalytics', methods=['POST'])
 def get_marks():
     data = request.json
-    table_name = data.get('studentTest')
+    table_name = data.get('studentTest').lower()
     roll_no = data.get('studentRollNo')
     print(roll_no,table_name)
 
@@ -437,7 +438,7 @@ def get_marks():
         query = f"SELECT * FROM {table_name} WHERE rollno = %s"
         cursor.execute(query, (roll_no,))
         result = cursor.fetchone()
-
+        
         print(result)
 
         if not result:

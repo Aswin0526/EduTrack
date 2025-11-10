@@ -26,6 +26,7 @@ function Login({ handleLogin }) {
     e.preventDefault();
     const T_USERNAME = T_username.current.value;
     const T_PASSWORD = T_password.current.value;
+    console.log(T_USERNAME, T_PASSWORD);
 
     try {
       const response = await fetch("http://localhost:5000/Tlogin", {
@@ -127,7 +128,7 @@ function Login({ handleLogin }) {
     <div className="nav">
       <div className="logincard">
         <div className="logo">
-          <img src={logo} alt="Logo" />
+          <img className="bg-black-500 w-32 h-30 p-2 rounded-lg" alt="Logo" />
         </div>
 
         <div className="buttons">

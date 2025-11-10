@@ -83,10 +83,13 @@ function Uheader({ isAdmin, classSection, username, role, children }) {
       >
         <div className="mr-auto flex items-center gap-3">
           <div className="logo w-[70px] h-[70px]">
-            <img src={logo} alt="School Logo" />
+            <img
+              className="bg-violet-500 w-32 h-20 p-2 rounded-lg"
+              alt="School Logo"
+            />
           </div>
           <div className="title text-md md:text-lg lg:text-xl text-violet-800">
-            <h2 className="schname">{SCHOOL_NAME}</h2>
+            <h2 className="schname">SCHOOL NAME</h2>
             <h4 className="schmoto">{MOTO}</h4>
           </div>
         </div>

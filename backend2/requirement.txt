@@ -1,0 +1,12 @@
+Flask
+flask-mysqldb
+flask-cors
+bcrypt
+python-dotenv
+matplotlib
+pandas
+ydata-profiling
+sweetviz
+numpy
+plotly
+setuptools

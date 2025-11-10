@@ -31,7 +31,6 @@ function Pportal() {
   useEffect(() => {
     const fetchExams = async () => {
       try {
-        // Ensure data.student_name and data.section exist
         if (!data?.classname || !data?.section) {
           console.error("Missing student_name or section");
           return;

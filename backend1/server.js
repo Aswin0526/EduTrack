@@ -250,8 +250,10 @@ app.post("/teacher_classes", (req, res) => {
 });
 //class test tables
 app.post("/tablesName", (req, res) => {
+  console.log("in");
   const { Classdetail } = req.body;
-  const searchPattern = `Exam%${Classdetail}%`;
+  const searchPattern = `exam%${Classdetail.toLowerCase()}%`;
+  console.log(searchPattern);
   connection.query(
     "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?;",
     [searchPattern],
@@ -520,9 +522,8 @@ app.post("/Plogin", (req, res) => {
   const classname = match[1];
   const section = match[2];
   const id = match[3];
-  const tableName = `${classname}${section}_students`;
-
-  // Query the dynamically constructed table
+  let tableName = `${classname}${section}_students`;
+  tableName = tableName.toLowerCase();
   const query = `
     SELECT id,username, password, name, fathername, mothername, rollno, email 
     FROM ?? 
@@ -583,9 +584,9 @@ app.post("/Plogin", (req, res) => {
 // Endpoint to retrieve student data
 app.post("/get-students", (req, res) => {
   const { className, section } = req.body;
-  console.log(className, section);
-  const tableName = `${className}${section}_students`;
-
+  let tableName = `${className}${section}_students`;
+  tableName = tableName.toLowerCase();
+  console.log(tableName);
   const query = `SELECT id,rollno, name, fathermno, email FROM ${tableName}`;
 
   connection.query(query, (err, results) => {
@@ -608,8 +609,8 @@ app.post("/upload-marks", (req, res) => {
   const STUDENTS = preparedData.students;
 
   // Construct the table name dynamically
-  const tableName = `exam_${EXAM}_${CLASS}${SECTION}`;
-
+  let tableName = `exam_${EXAM}_${CLASS}${SECTION}`;
+  tableName = tableName.toLowerCase();
   // Generate the columns for each subject dynamically based on the subject names
   const subjectColumns = SUBJECTS.map((subject) => `${subject} INT`).join(", ");
 
@@ -767,7 +768,8 @@ app.get("/download/:filename", (req, res) => {
   res.download(filePath);
 });
 app.post("/studentsData", (req, res) => {
-  const { classSection } = req.body;
+  let { classSection } = req.body;
+  classSection = classSection.toLowerCase();
 
   if (!classSection) {
     return res.status(400).send({ message: "Class section is required." });
@@ -869,8 +871,8 @@ const assignSequentialIDs = (data) => {
   });
 };
 app.post("/updateStudentsData", (req, res) => {
-  const { classSection, data } = req.body; // Receive the data
-
+  let { classSection, data } = req.body; // Receive the data
+  classSection = classSection.toLowerCase();
   if (data) {
     // Start by deleting all existing rows in the table
     connection.query(
@@ -956,7 +958,7 @@ app.post("/resetStudentPassword/", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Use template literals for table name
-    const tableName = `${classSection}_students`;
+    const tableName = `${classSection}_students`.toLowerCase();
 
     connection.query(
       `UPDATE ${connection.escapeId(tableName)} SET password = ? WHERE id = ?`,
@@ -989,7 +991,7 @@ const transporter = nodemailer.createTransport({
   service: "gmail", // Use your email service here (Gmail, Outlook, etc.)
   auth: {
     user: "sec23cs156@sairamtap.edu.in", // Your email
-    pass: "nyfbtetmyokqnblf", // Your email password (or app password for Gmail)
+    pass: process.env.GMAIL_PASS,
   },
 });
 
@@ -1039,7 +1041,7 @@ app.post("/sendFailedStudents", (req, res) => {
       }
 
       // Extract column names from the 8th column onward
-      const subjectColumns = columns.slice(7).map((column) => column.Field);
+      const subjectColumns = columns.slice(8).map((column) => column.Field);
       console.log("Subjects:", subjectColumns);
 
       const failedData = {};
@@ -1094,7 +1096,7 @@ app.post("/sendTop5List", (req, res) => {
 
       // Extract column names and slice to get subjects
       const columnNames = results.map((row) => row.Field);
-      const subjects = columnNames.slice(7); // Adjust the slice index as per table structure
+      const subjects = columnNames.slice(8); // Adjust the slice index as per table structure
 
       if (!subjects.includes("obtainedmarks")) {
         subjects.push("obtainedmarks"); // Ensure 'obtainedmarks' is included
@@ -1152,8 +1154,7 @@ app.post("/sendTop5List", (req, res) => {
 // Get exam data
 app.post("/getExamData", async (req, res) => {
   try {
-    console.log(req.body.exam);
-    const examTable = req.body.exam; // Extract exam string from request body
+    const examTable = req.body.exam.toLowerCase();
     console.log(examTable);
     if (!examTable) {
       return res.status(400).json({ error: "Exam parameter is required" });
@@ -1175,8 +1176,9 @@ app.post("/getExamData", async (req, res) => {
 
 app.post("/updateExamData", async (req, res) => {
   try {
-    const { exam, students } = req.body;
-
+    let { exam, students } = req.body;
+    exam = exam.toLowerCase();
+    console.log(exam, students);
     if (!exam || !students || students.length === 0) {
       return res.status(400).json({ message: "Invalid request data." });
     }

@@ -19,6 +19,8 @@ function Cportal() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      console.log(response.data);
+
       const temp_data = await response.json();
       if (temp_data.classSection) {
         setClass(parseInt(temp_data.classSection.match(/^\d+/)[0], 10));
