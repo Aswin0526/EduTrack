@@ -283,9 +283,12 @@ const Tportal = () => {
   useEffect(() => {
     const fetchReports = async () => {
       try {
-        const response = await axios.post("http://127.0.0.1:4060/eda", {
-          Curr_test,
-        });
+        const response = await axios.post(
+          `${process.env.REACT_APP_B2_API}/eda`,
+          {
+            Curr_test,
+          }
+        );
         // console.log(response.data);
         setReport(response.data.graphs);
       } catch (err) {
@@ -399,10 +402,13 @@ const Tportal = () => {
   const fetchIndMarks = async () => {
     try {
       const rollnoValue = rollno.current.value;
-      const response = await axios.post("http://localhost:4060/getIndMarks", {
-        studentRollNo: rollnoValue,
-        studentTest: Curr_test,
-      });
+      const response = await axios.post(
+        `${process.env.REACT_APP_B2_API}/getIndMarks`,
+        {
+          studentRollNo: rollnoValue,
+          studentTest: Curr_test,
+        }
+      );
 
       if (response.status === 200) {
         // Handle the response
@@ -438,7 +444,7 @@ const Tportal = () => {
       }
 
       const response = await axios.post(
-        "http://localhost:4060/getIndAnalytics",
+        `${process.env.REACT_APP_B2_API}/getIndAnalytics`,
         {
           studentRollNo: rollnoValue,
           studentTest: Curr_test,
@@ -469,7 +475,7 @@ const Tportal = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:4060/getStudentData",
+        `${process.env.REACT_APP_B2_API}/getStudentData`,
         {
           studentId: rollnoValue,
           studentClass: CurrClass,

@@ -12,15 +12,15 @@ const connection = mysql.createConnection({
 });
 
 // Change these values as needed
-const username = "Aswin"; // replace with your actual TL username
-const newPassword = "Aswin"; // replace with new password
+const username = "12a_11"; // replace with your actual TL username
+const newPassword = "12a_11"; // replace with new password
 
 async function updatePassword() {
   try {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     connection.query(
-      "UPDATE teachers SET password = ? WHERE username = ?",
+      "UPDATE 12a_students SET password = ? WHERE username = ?",
       [hashedPassword, username],
       (err, result) => {
         if (err) throw err;

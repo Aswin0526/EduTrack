@@ -43,7 +43,7 @@ function Pportal() {
         console.log(class_section);
 
         const response = await axios.post(
-          "http://localhost:4060/exams",
+          `${process.env.REACT_APP_B2_API}/exams`,
           class_section
         );
 
@@ -69,7 +69,7 @@ function Pportal() {
 
     try {
       const response = await axios.post(
-        "http://localhost:4060/view-results",
+        `${process.env.REACT_APP_B2_API}/view-results`,
         requestData
       );
       console.log(response.data);
@@ -138,7 +138,7 @@ function Pportal() {
         }
 
         const response = await axios.post(
-          "http://localhost:4060/getIndAnalytics",
+          `${process.env.REACT_APP_B2_API}/getIndAnalytics`,
           {
             studentRollNo: data.rollno,
             studentTest: `exam_${selectedExam}_${data.classname}${data.section}`,
