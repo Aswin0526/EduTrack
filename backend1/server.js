@@ -1024,7 +1024,7 @@ app.post("/sendMsgToParent", (req, res) => {
 });
 
 app.post("/sendFailedStudents", (req, res) => {
-  const tableName = req.body.tableName;
+  const tableName = req.body.tableName.toLowerCase();
   console.log(tableName);
 
   if (!tableName) {
@@ -1032,7 +1032,6 @@ app.post("/sendFailedStudents", (req, res) => {
   }
 
   try {
-    // Query to get the column names
     const columnQuery = `SHOW COLUMNS FROM ${tableName}`;
     connection.query(columnQuery, (err, columns) => {
       if (err) {
