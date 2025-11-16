@@ -16,7 +16,11 @@ env.config();
 
 app.use(
   cors({
-    origin: ["http://localhost:3000", "https://edu-track-delta.vercel.app"],
+    origin: [
+      "http://localhost:3000",
+      "https://edu-track-delta.vercel.app",
+      "https://edu-track-git-main-aswin0526s-projects.vercel.app",
+    ],
   })
 );
 
