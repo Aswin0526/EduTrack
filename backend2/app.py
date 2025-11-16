@@ -23,7 +23,7 @@ load_dotenv()
 app = Flask(__name__)
 
 
-CORS(app, origins=["http://localhost:3000","https://edu-track-delta.vercel.app/","https://edu-track-git-main-aswin0526s-projects.vercel.app"])
+CORS(app, origins=["http://localhost:3000","https://edu-track-delta.vercel.app/","https://edu-track-git-main-aswin0526s-projects.vercel.app","https://edu-track-cb924mf63-aswin0526s-projects.vercel.app"])
 
 # print(os.getenv('DB_HOST'),os.getenv('DB_USER'),os.getenv('DB_PASSWORD'),os.getenv('DB_NAME'),os.getenv('DB_PORT'))
 

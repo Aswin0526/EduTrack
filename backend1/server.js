@@ -20,6 +20,7 @@ app.use(
       "http://localhost:3000",
       "https://edu-track-delta.vercel.app",
       "https://edu-track-git-main-aswin0526s-projects.vercel.app",
+      "https://edu-track-cb924mf63-aswin0526s-projects.vercel.app",
     ],
   })
 );
