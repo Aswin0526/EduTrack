@@ -10,7 +10,7 @@ const PassChange = () => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/tdata", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/tdata`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -27,17 +27,20 @@ const PassChange = () => {
       return alert("Passwords must be atleast 6 characters long.");
 
     try {
-      const response = await fetch("http://localhost:5000/passChangeOwn", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          oldPassword,
-          newPassword,
-          id: data.id,
-        }),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/passChangeOwn`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            oldPassword,
+            newPassword,
+            id: data.id,
+          }),
+        }
+      );
       const temp_data = await response.json();
       if (!response.ok) {
         alert(`Error:${temp_data.message}`);

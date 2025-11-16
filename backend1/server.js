@@ -1025,7 +1025,7 @@ app.post("/sendMsgToParent", (req, res) => {
 
 app.post("/sendFailedStudents", (req, res) => {
   const tableName = req.body.tableName.toLowerCase();
-  console.log(tableName);
+  console.log("Inside sendFailedStudents", tableName);
 
   if (!tableName) {
     return res.status(400).json({ error: "Table name is required" });
@@ -1039,7 +1039,6 @@ app.post("/sendFailedStudents", (req, res) => {
         return res.status(500).json({ error: "Failed to fetch table columns" });
       }
 
-      // Extract column names from the 8th column onward
       const subjectColumns = columns.slice(8).map((column) => column.Field);
       console.log("Subjects:", subjectColumns);
 

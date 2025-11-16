@@ -4,7 +4,6 @@ import logo from "../assets/logo.png";
 import { useNavigate } from "react-router-dom";
 
 function Nav() {
-
   const navigate = useNavigate();
 
   const [CTL, setCTL] = useState(true);
@@ -38,7 +37,7 @@ function Nav() {
     const CT_PASSWORD = CT_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:5000/CTlogin", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/CTlogin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -71,7 +70,7 @@ function Nav() {
     const T_PASSWORD = T_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:5000/Tlogin", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/Tlogin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -18,7 +18,7 @@ function UpdateMarks() {
   useEffect(() => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
-      const response = await fetch("http://localhost:5000/tdata", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/tdata`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const tempData = await response.json();
@@ -41,13 +41,16 @@ function UpdateMarks() {
           exam: `exam_${selectedExam}_${Class}${Section || ""}`,
         };
 
-        const response = await fetch("http://localhost:5000/getExamData", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(requestData),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/getExamData`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestData),
+          }
+        );
         const data = await response.json();
 
         // Extract subject fields from the first student
@@ -103,13 +106,16 @@ function UpdateMarks() {
     console.log(students);
 
     try {
-      const response = await fetch("http://localhost:5000/updateExamData", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestData),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/updateExamData`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestData),
+        }
+      );
 
       if (response.ok) {
         alert("Data updated successfully!");

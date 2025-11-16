@@ -56,7 +56,7 @@ const Tportal = () => {
           throw new Error("No authentication token found");
         }
 
-        const response = await fetch("http://localhost:5000/tdata", {
+        const response = await fetch(`${process.env.REACT_APP_API_URL}/tdata`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -91,15 +91,18 @@ const Tportal = () => {
       if (!data?.username) return;
 
       try {
-        const response = await fetch("http://localhost:5000/teacher_classes", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            username: data.username,
-          }),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/teacher_classes`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username: data.username,
+            }),
+          }
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -148,12 +151,15 @@ const Tportal = () => {
     const retriveTable = async () => {
       try {
         if (data?.role === "Principal") {
-          const response = await fetch("http://localhost:5000/AlltablesName", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
+          const response = await fetch(
+            `${process.env.REACT_APP_API_URL}/AlltablesName`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
 
           // if (!response.ok) {
           //   throw new Error(`HTTP error! status: ${response.status}`);
@@ -179,15 +185,18 @@ const Tportal = () => {
       if (!CurrClass || data?.role === "Principal") return;
 
       try {
-        const response = await fetch("http://localhost:5000/tablesName", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            Classdetail: CurrClass,
-          }),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/tablesName`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              Classdetail: CurrClass,
+            }),
+          }
+        );
 
         // if (!response.ok) {
         //   throw new Error(`HTTP error! status: ${response.status}`);
@@ -239,15 +248,18 @@ const Tportal = () => {
       if (!Curr_test) return;
 
       try {
-        const response = await fetch("http://localhost:5000/tableAnalysis", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            testdetail: Curr_test,
-          }),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/tableAnalysis`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              testdetail: Curr_test,
+            }),
+          }
+        );
 
         // if (!response.ok) {
         //   throw new Error(`HTTP error! status: ${response.status}`);
@@ -292,7 +304,7 @@ const Tportal = () => {
     const fetchFailedList = async () => {
       try {
         const response = await axios.post(
-          "http://127.0.0.1:5000/sendFailedStudents",
+          `${process.env.REACT_APP_API_URL}/sendFailedStudents`,
           {
             tableName: Curr_test,
           }
@@ -316,7 +328,7 @@ const Tportal = () => {
       try {
         console.log("hi");
         const response = await axios.post(
-          "http://127.0.0.1:5000/sendTop5List",
+          `${process.env.REACT_APP_API_URL}/sendTop5List`,
           {
             tableName: Curr_test,
           }
@@ -504,7 +516,7 @@ const Tportal = () => {
     const toEmail = individualData[6];
 
     // Call backend API to send the email
-    fetch("http://localhost:5000/sendMsgToParent", {
+    fetch(`${process.env.REACT_APP_API_URL}/sendMsgToParent`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

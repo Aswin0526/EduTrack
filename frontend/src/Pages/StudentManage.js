@@ -17,7 +17,7 @@ const StudentManage = () => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/tdata", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/tdata`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -28,9 +28,12 @@ const StudentManage = () => {
   }, []);
   const fetchstudentsData = async () => {
     try {
-      const response = await axios.post("http://localhost:5000/studentsData", {
-        classSection: data.classSection,
-      });
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/studentsData`,
+        {
+          classSection: data.classSection,
+        }
+      );
 
       const temp_data = response.data;
       setStudentsData(temp_data);
@@ -148,7 +151,7 @@ const StudentManage = () => {
     try {
       // Sending data back with a POST request
       const response = await axios.post(
-        "http://localhost:5000/updateStudentsData",
+        `${process.env.REACT_APP_API_URL}/updateStudentsData`,
         {
           classSection: data.classSection,
           data: StudentsData.data, // Send the received data in the same format
@@ -172,7 +175,7 @@ const StudentManage = () => {
 
     try {
       const response = await axios.post(
-        `http://localhost:5000/resetStudentPassword/`,
+        `${process.env.REACT_APP_API_URL}/resetStudentPassword/`,
         {
           rollno: currrowindex + 1,
           id: StudentsData.data[currrowindex].id,

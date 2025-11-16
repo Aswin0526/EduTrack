@@ -60,7 +60,7 @@ const TeacherManage = () => {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/tdata", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/tdata`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -82,22 +82,25 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
-        const response = await fetch("http://localhost:5000/newteacher", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ct_name: teachername,
-            username: username,
-            password: password,
-            roles: teacheroption,
-            isAdmin: isAdmin === "NO" ? 0 : 1,
-            classhandled: normalizeString(classhandled),
-            classteacher:
-              classteacher === "" ? null : normalizeString(classteacher),
-          }),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/newteacher`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              ct_name: teachername,
+              username: username,
+              password: password,
+              roles: teacheroption,
+              isAdmin: isAdmin === "NO" ? 0 : 1,
+              classhandled: normalizeString(classhandled),
+              classteacher:
+                classteacher === "" ? null : normalizeString(classteacher),
+            }),
+          }
+        );
         const temp_data = await response.json();
         if (temp_data.teacherId) {
           alert(`New teacher added with id:${temp_data.teacherId}`);
@@ -118,22 +121,25 @@ const TeacherManage = () => {
           alert("Some adequate data is missing.");
           return;
         }
-        const response = await fetch("http://localhost:5000/updateTeacher", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            id: selectedTeacher.id,
-            roles: teacheroption,
-            isAdmin: isAdmin === "NO" ? 0 : 1,
-            classhandled: normalizeString(classhandled),
-            classteacher:
-              classteacher === "" || classteacher === null
-                ? null
-                : normalizeString(classteacher),
-          }),
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/updateTeacher`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              id: selectedTeacher.id,
+              roles: teacheroption,
+              isAdmin: isAdmin === "NO" ? 0 : 1,
+              classhandled: normalizeString(classhandled),
+              classteacher:
+                classteacher === "" || classteacher === null
+                  ? null
+                  : normalizeString(classteacher),
+            }),
+          }
+        );
         const temp_data = await response.json();
         alert(temp_data.message);
       } else {
@@ -145,12 +151,15 @@ const TeacherManage = () => {
 
   useEffect(() => {
     const handleTeacherFetch = async () => {
-      const response = await fetch("http://localhost:5000/teachers", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/teachers`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
       const temp_data = await response.json();
       setteachersData(temp_data);
     };
@@ -163,7 +172,7 @@ const TeacherManage = () => {
     if (idref.current.value) {
       try {
         const response = await fetch(
-          `http://localhost:5000/teacher/${idref.current.value}`,
+          `${process.env.REACT_APP_API_URL}/teacher/${idref.current.value}`,
           {
             method: "POST",
             headers: {
@@ -198,7 +207,7 @@ const TeacherManage = () => {
     if (idref.current.value) {
       try {
         const response = await fetch(
-          `http://localhost:5000/TpassChange/${idref.current.value}`,
+          `${process.env.REACT_APP_API_URL}/TpassChange/${idref.current.value}`,
           {
             method: "POST",
             headers: {

@@ -20,7 +20,9 @@ function UploadMarks({ CLASS, SECTION }) {
     // Fetch the email when the component mounts
     const fetchEmail = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/get-email");
+        const response = await axios.get(
+          `${process.env.REACT_APP_API_URL}/get-email`
+        );
         setEmail(response.data.email);
       } catch (error) {
         console.error("Error fetching email:", error);
@@ -67,10 +69,13 @@ function UploadMarks({ CLASS, SECTION }) {
     setSubjects(subjectInputs);
 
     try {
-      const response = await axios.post("http://localhost:5000/get-students", {
-        className: CLASS,
-        section: SECTION,
-      });
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/get-students`,
+        {
+          className: CLASS,
+          section: SECTION,
+        }
+      );
       if (response.data) {
         const studentData = response.data.map((student) => ({
           id: student.id,
@@ -132,7 +137,7 @@ function UploadMarks({ CLASS, SECTION }) {
     console.log(preparedData);
 
     try {
-      await axios.post("http://localhost:5000/upload-marks", {
+      await axios.post(`${process.env.REACT_APP_API_URL}/upload-marks`, {
         preparedData,
       });
       alert("Marks successfully uploaded!");
@@ -145,14 +150,17 @@ function UploadMarks({ CLASS, SECTION }) {
   const handleDownload = async () => {
     if (CLASS && SECTION && exam) {
       try {
-        const response = await axios.get("http://localhost:5000/export", {
-          params: {
-            Class: CLASS,
-            Section: SECTION,
-            test: exam,
-          },
-          responseType: "blob", // Ensure the response is treated as a file for download
-        });
+        const response = await axios.get(
+          `${process.env.REACT_APP_API_URL}/export`,
+          {
+            params: {
+              Class: CLASS,
+              Section: SECTION,
+              test: exam,
+            },
+            responseType: "blob", // Ensure the response is treated as a file for download
+          }
+        );
 
         // Create a blob from the response and trigger the download
         const url = window.URL.createObjectURL(new Blob([response.data]));

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 function Login({ handleLogin }) {
   const Navigate = useNavigate();
+  console.log(process.env.REACT_APP_API_URL);
 
   const [TL, setTL] = useState(true);
   const [PL, setPL] = useState(false);
@@ -29,7 +30,7 @@ function Login({ handleLogin }) {
     console.log(T_USERNAME, T_PASSWORD);
 
     try {
-      const response = await fetch("http://localhost:5000/Tlogin", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/Tlogin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -101,7 +102,7 @@ function Login({ handleLogin }) {
     const P_PASSWORD = P_password.current.value;
 
     try {
-      const response = await fetch("http://localhost:5000/Plogin", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/Plogin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

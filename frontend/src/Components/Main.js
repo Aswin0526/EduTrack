@@ -189,7 +189,7 @@ function Main({ CLASS, SECTION }) {
         );
         rows.push([exam, CLASS, SECTION]);
         axios
-          .post("http://localhost:5000/marksheet", rows)
+          .post(`${process.env.REACT_APP_API_URL}/marksheet`, rows)
           .then((response) => {
             console.log(response);
             if (response.status == 200) {
