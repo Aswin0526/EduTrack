@@ -14,7 +14,12 @@ const nodemailer = require("nodemailer");
 
 env.config();
 
-app.use(cors({ origin: "http://localhost:3000" }));
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "https://edu-track-delta.vercel.app"],
+  })
+);
+
 app.use(bodyParser.json());
 
 const connection = mysql.createConnection({
