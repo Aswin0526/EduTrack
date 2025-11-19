@@ -1,7 +1,5 @@
 # EduTrack
 
----
-
 EduTrack is a comprehensive school management system that enables teachers to record attendance, evaluate student performance, and generate progress reports.
 
 ## Features
@@ -63,7 +61,67 @@ All video clips are stored in the `/Appweb` directory. Click on any video link a
 
 ## Installation
 
-Please refer to the individual README files in the `backend1`, `backend2`, and `frontend` directories for setup instructions.
+### Prerequisites
+
+Before setting up EduTrack, ensure you have the following installed on your system:
+
+- **Node.js** (v14 or higher) - For frontend and backend1
+- **Python** (v3.8 or higher) - For backend2
+- **MySQL** (v5.7 or higher) - For database
+- **Git** - For cloning the repository
+
+### Setup Instructions
+
+#### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Aswin0526/EduTrack.git
+cd EduTrack
+```
+
+#### 2. Frontend Setup (React)
+
+```bash
+cd frontend
+npm install
+```
+
+#### 3. Backend1 Setup (Node.js + Express)
+
+```bash
+cd ../backend1
+npm install
+```
+
+#### 4. Backend2 Setup (Python + Flask)
+
+```bash
+cd ../backend2
+pip install -r requirements.txt
+```
+
+### Running the Application
+
+You will need to open three separate terminals to run all components simultaneously:
+
+**Terminal 1 - Frontend (React):**
+```bash
+cd frontend
+npm start
+```
+
+**Terminal 2 - Backend1 (Node.js + Express):**
+```bash
+cd backend1
+node server.js
+```
+
+**Terminal 3 - Backend2 (Python + Flask):**
+```bash
+cd backend2
+python app.py
+```
+
 
 ## License
 
