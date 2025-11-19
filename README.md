@@ -122,6 +122,9 @@ cd backend2
 python app.py
 ```
 
+For database - 
+
+Use the backup.sql
 
 ## License
 
