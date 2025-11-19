@@ -28,43 +28,22 @@ The following video clips demonstrate all the features of the EduTrack applicati
 
 ### Video Clips
 
-1. **clip1(login-ct).mp4** - Login & Credential Test
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip1(login-ct).mp4" width="320" height="240" controls></video>
+| # | Video Title | Feature | Link |
+|---|---|---|---|
+| 1 | ![Login](https://img.shields.io/badge/Login-blue?style=flat) | Login & Credential Test | [📹 clip1(login-ct).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip1(login-ct).mp4) |
+| 2 | ![ManageStudents](https://img.shields.io/badge/ManageStudents-green?style=flat) | Manage Students | [📹 clip-2(managestudents).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-2(managestudents).mp4) |
+| 3 | ![CompleteManage](https://img.shields.io/badge/Complete%20Management-orange?style=flat) | Complete Student Management | [📹 clip-3(completemanagestudents).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-3(completemanagestudents).mp4) |
+| 4 | ![StudentUpdate](https://img.shields.io/badge/Student%20Update-red?style=flat) | Complete Student Update | [📹 clip-4(completestudentupdate).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-4(completestudentupdate).mp4) |
+| 5 | ![UploadMarks](https://img.shields.io/badge/Upload%20Marks-yellow?style=flat) | Upload Marks | [📹 clip-5(uploadmarks).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-5(uploadmarks).mp4) |
+| 6 | ![MarksComplete](https://img.shields.io/badge/Marks%20Complete-brightgreen?style=flat) | Upload Marks Complete | [📹 clip-6(uploadmarkscomplete).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-6(uploadmarkscomplete).mp4) |
+| 7 | ![MarksView](https://img.shields.io/badge/Marks%20View-lightblue?style=flat) | Marks View | [📹 clip-7(marksview).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-7(marksview).mp4) |
+| 8 | ![UpdateMarks](https://img.shields.io/badge/Update%20Marks-purple?style=flat) | Update Marks | [📹 clip-8(updatemarks).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-8(updatemarks).mp4) |
+| 9 | ![SignOut](https://img.shields.io/badge/Sign%20Out-gray?style=flat) | Sign Out | [📹 clip-9(signout).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-9(signout).mp4) |
+| 10 | ![TeacherPortal](https://img.shields.io/badge/Teacher%20Portal-cyan?style=flat) | Teacher Portal | [📹 clip-10(tportal).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-10(tportal).mp4) |
+| 11 | ![Principal](https://img.shields.io/badge/Principal%20Dashboard-darkred?style=flat) | Principal Dashboard | [📹 clip-11(principal).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-11(principal).mp4) |
+| 12 | ![Parents](https://img.shields.io/badge/Parent%20Portal-darkgreen?style=flat) | Parent Portal | [📹 clip-12(parents).mp4](https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-12(parents).mp4) |
 
-2. **clip-2(managestudents).mp4** - Manage Students
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-2(managestudents).mp4" width="320" height="240" controls></video>
-
-3. **clip-3(completemanagestudents).mp4** - Complete Student Management
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-3(completemanagestudents).mp4" width="320" height="240" controls></video>
-
-4. **clip-4(completestudentupdate).mp4** - Complete Student Update
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-4(completestudentupdate).mp4" width="320" height="240" controls></video>
-
-5. **clip-5(uploadmarks).mp4** - Upload Marks
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-5(uploadmarks).mp4" width="320" height="240" controls></video>
-
-6. **clip-6(uploadmarkscomplete).mp4** - Upload Marks Complete
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-6(uploadmarkscomplete).mp4" width="320" height="240" controls></video>
-
-7. **clip-7(marksview).mp4** - Marks View
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-7(marksview).mp4" width="320" height="240" controls></video>
-
-8. **clip-8(updatemarks).mp4** - Update Marks
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-8(updatemarks).mp4" width="320" height="240" controls></video>
-
-9. **clip-9(signout).mp4** - Sign Out
-   <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-9(signout).mp4" width="320" height="240" controls></video>
-
-10. **clip-10(tportal).mp4** - Teacher Portal
-    <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-10(tportal).mp4" width="320" height="240" controls></video>
-
-11. **clip-11(principal).mp4** - Principal Dashboard
-    <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-11(principal).mp4" width="320" height="240" controls></video>
-
-12. **clip-12(parents).mp4** - Parent Portal
-    <video src="https://github.com/Aswin0526/EduTrack/raw/main/Appweb/clip-12(parents).mp4" width="320" height="240" controls></video>
-
-All video clips are stored in the `/Appweb` directory.
+All video clips are stored in the `/Appweb` directory. Click on any video link above to download and view the demonstration.
 
 ## Technologies Used
 
