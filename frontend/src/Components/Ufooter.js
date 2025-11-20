@@ -11,7 +11,8 @@ function Ufooter() {
     <div className="Ufooter" style={style}>
       <p>
         Designed and developed by{" "}
-        <a href="https://www.linkedin.com/company/wee2b/">Wee2b</a>
+        <a href="https://www.linkedin.com/in/a-aswin/">Aswin</a>&
+        <a href="">Manikanthan</a>
       </p>
     </div>
   );
