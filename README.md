@@ -1,0 +1,131 @@
+# EduTrack
+
+EduTrack is a comprehensive school management system that enables teachers to record attendance, evaluate student performance, and generate progress reports.
+
+## Features
+
+- Student Management
+- Attendance Tracking
+- Marks Management
+- Progress Reports
+- Parent Portal
+- Admin Dashboard
+
+## App Demo Videos
+
+The following video clips demonstrate all the features of the EduTrack application:
+
+### Video Clips
+
+| # | Video Title | Feature | Link |
+|---|---|---|---|
+| 1 | ![Login](https://img.shields.io/badge/Login-blue?style=flat) | Login & Credential Test | [📹 clip1(login-ct).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip1(login-ct).mp4) |
+| 2 | ![ManageStudents](https://img.shields.io/badge/ManageStudents-green?style=flat) | Manage Students | [📹 clip-2(managestudents).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-2(managestudents).mp4) |
+| 3 | ![CompleteManage](https://img.shields.io/badge/Complete%20Management-orange?style=flat) | Complete Student Management | [📹 clip-3(completemanagestudents).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-3(completemanagestudents).mp4) |
+| 4 | ![StudentUpdate](https://img.shields.io/badge/Student%20Update-red?style=flat) | Complete Student Update | [📹 clip-4(completestudentupdate).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-4(completestudentupdate).mp4) |
+| 5 | ![UploadMarks](https://img.shields.io/badge/Upload%20Marks-yellow?style=flat) | Upload Marks | [📹 clip-5(uploadmarks).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-5(uploadmarks).mp4) |
+| 6 | ![MarksComplete](https://img.shields.io/badge/Marks%20Complete-brightgreen?style=flat) | Upload Marks Complete | [📹 clip-6(uploadmarkscomplete).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-6(uploadmarkscomplete).mp4) |
+| 7 | ![MarksView](https://img.shields.io/badge/Marks%20View-lightblue?style=flat) | Marks View | [📹 clip-7(marksview).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-7(marksview).mp4) |
+| 8 | ![UpdateMarks](https://img.shields.io/badge/Update%20Marks-purple?style=flat) | Update Marks | [📹 clip-8(updatemarks).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-8(updatemarks).mp4) |
+| 9 | ![SignOut](https://img.shields.io/badge/Sign%20Out-gray?style=flat) | Sign Out | [📹 clip-9(signout).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-9(signout).mp4) |
+| 10 | ![TeacherPortal](https://img.shields.io/badge/Teacher%20Portal-cyan?style=flat) | Teacher Portal | [📹 clip-10(tportal).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-10(tportal).mp4) |
+| 11 | ![Principal](https://img.shields.io/badge/Principal%20Dashboard-darkred?style=flat) | Principal Dashboard | [📹 clip-11(principal).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-11(principal).mp4) |
+| 12 | ![Parents](https://img.shields.io/badge/Parent%20Portal-darkgreen?style=flat) | Parent Portal | [📹 clip-12(parents).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-12(parents).mp4) |
+
+All video clips are stored in the `/Appweb` directory. Click on any video link above to download and view the demonstration.
+
+## Technologies and tools Used
+
+<div align="center">
+  <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white" alt="Flask" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
+  <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=white" alt="Render" />
+</div>
+
+### Frontend
+- **React.js** - UI framework
+
+### Backend
+- **Node.js with Express** - REST API Server
+- **Flask** - Additional backend services
+
+### Database
+- **MySQL** - Relational database
+
+### Deployment
+- **Vercel** - Frontend hosting and deployment
+- **Render** - Backend services hosting
+
+## Installation
+
+### Prerequisites
+
+Before setting up EduTrack, ensure you have the following installed on your system:
+
+- **Node.js** (v14 or higher) - For frontend and backend1
+- **Python** (v3.8 or higher) - For backend2
+- **MySQL** (v5.7 or higher) - For database
+- **Git** - For cloning the repository
+
+### Setup Instructions
+
+#### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Aswin0526/EduTrack.git
+cd EduTrack
+```
+
+#### 2. Frontend Setup (React)
+
+```bash
+cd frontend
+npm install
+```
+
+#### 3. Backend1 Setup (Node.js + Express)
+
+```bash
+cd ../backend1
+npm install
+```
+
+#### 4. Backend2 Setup (Python + Flask)
+
+```bash
+cd ../backend2
+pip install -r requirements.txt
+```
+
+### Running the Application
+
+You will need to open three separate terminals to run all components simultaneously:
+
+**Terminal 1 - Frontend (React):**
+```bash
+cd frontend
+npm start
+```
+
+**Terminal 2 - Backend1 (Node.js + Express):**
+```bash
+cd backend1
+node server.js
+```
+
+**Terminal 3 - Backend2 (Python + Flask):**
+```bash
+cd backend2
+python app.py
+```
+
+For database - 
+
+Use the backup.sql
+
+## License
+
+This project is licensed under the MIT License.
