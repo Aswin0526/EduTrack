@@ -61,6 +61,7 @@ All video clips are stored in the `/Appweb` directory. Click on any video link a
 - 
 ## File structure
 
+```
 EduTrack/
 ├─ Appweb/
 │  ├─ clip-10(tportal).mp4
@@ -153,7 +154,7 @@ EduTrack/
 ├─ .gitignore
 ├─ backup.sql
 └─ README.md
-
+```
 
 ## Installation
 
