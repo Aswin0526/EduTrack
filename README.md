@@ -17,20 +17,20 @@ The following video clips demonstrate all the features of the EduTrack applicati
 
 ### Video Clips
 
-| # | Video Title | Feature | Link |
-|---|---|---|---|
-| 1 | ![Login](https://img.shields.io/badge/Login-blue?style=flat) | Login & Credential Test | [📹 clip1(login-ct).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip1(login-ct).mp4) |
-| 2 | ![ManageStudents](https://img.shields.io/badge/ManageStudents-green?style=flat) | Manage Students | [📹 clip-2(managestudents).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-2(managestudents).mp4) |
-| 3 | ![CompleteManage](https://img.shields.io/badge/Complete%20Management-orange?style=flat) | Complete Student Management | [📹 clip-3(completemanagestudents).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-3(completemanagestudents).mp4) |
-| 4 | ![StudentUpdate](https://img.shields.io/badge/Student%20Update-red?style=flat) | Complete Student Update | [📹 clip-4(completestudentupdate).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-4(completestudentupdate).mp4) |
-| 5 | ![UploadMarks](https://img.shields.io/badge/Upload%20Marks-yellow?style=flat) | Upload Marks | [📹 clip-5(uploadmarks).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-5(uploadmarks).mp4) |
-| 6 | ![MarksComplete](https://img.shields.io/badge/Marks%20Complete-brightgreen?style=flat) | Upload Marks Complete | [📹 clip-6(uploadmarkscomplete).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-6(uploadmarkscomplete).mp4) |
-| 7 | ![MarksView](https://img.shields.io/badge/Marks%20View-lightblue?style=flat) | Marks View | [📹 clip-7(marksview).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-7(marksview).mp4) |
-| 8 | ![UpdateMarks](https://img.shields.io/badge/Update%20Marks-purple?style=flat) | Update Marks | [📹 clip-8(updatemarks).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-8(updatemarks).mp4) |
-| 9 | ![SignOut](https://img.shields.io/badge/Sign%20Out-gray?style=flat) | Sign Out | [📹 clip-9(signout).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-9(signout).mp4) |
-| 10 | ![TeacherPortal](https://img.shields.io/badge/Teacher%20Portal-cyan?style=flat) | Teacher Portal | [📹 clip-10(tportal).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-10(tportal).mp4) |
-| 11 | ![Principal](https://img.shields.io/badge/Principal%20Dashboard-darkred?style=flat) | Principal Dashboard | [📹 clip-11(principal).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-11(principal).mp4) |
-| 12 | ![Parents](https://img.shields.io/badge/Parent%20Portal-darkgreen?style=flat) | Parent Portal | [📹 clip-12(parents).mp4](https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-12(parents).mp4) |
+| #   | Video Title                                                                             | Feature                     | Link                                                                                                                                 |
+| --- | --------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | ![Login](https://img.shields.io/badge/Login-blue?style=flat)                            | Login & Credential Test     | [📹 clip1(login-ct).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip1(login-ct).mp4>)                               |
+| 2   | ![ManageStudents](https://img.shields.io/badge/ManageStudents-green?style=flat)         | Manage Students             | [📹 clip-2(managestudents).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-2(managestudents).mp4>)                 |
+| 3   | ![CompleteManage](https://img.shields.io/badge/Complete%20Management-orange?style=flat) | Complete Student Management | [📹 clip-3(completemanagestudents).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-3(completemanagestudents).mp4>) |
+| 4   | ![StudentUpdate](https://img.shields.io/badge/Student%20Update-red?style=flat)          | Complete Student Update     | [📹 clip-4(completestudentupdate).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-4(completestudentupdate).mp4>)   |
+| 5   | ![UploadMarks](https://img.shields.io/badge/Upload%20Marks-yellow?style=flat)           | Upload Marks                | [📹 clip-5(uploadmarks).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-5(uploadmarks).mp4>)                       |
+| 6   | ![MarksComplete](https://img.shields.io/badge/Marks%20Complete-brightgreen?style=flat)  | Upload Marks Complete       | [📹 clip-6(uploadmarkscomplete).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-6(uploadmarkscomplete).mp4>)       |
+| 7   | ![MarksView](https://img.shields.io/badge/Marks%20View-lightblue?style=flat)            | Marks View                  | [📹 clip-7(marksview).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-7(marksview).mp4>)                           |
+| 8   | ![UpdateMarks](https://img.shields.io/badge/Update%20Marks-purple?style=flat)           | Update Marks                | [📹 clip-8(updatemarks).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-8(updatemarks).mp4>)                       |
+| 9   | ![SignOut](https://img.shields.io/badge/Sign%20Out-gray?style=flat)                     | Sign Out                    | [📹 clip-9(signout).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-9(signout).mp4>)                               |
+| 10  | ![TeacherPortal](https://img.shields.io/badge/Teacher%20Portal-cyan?style=flat)         | Teacher Portal              | [📹 clip-10(tportal).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-10(tportal).mp4>)                             |
+| 11  | ![Principal](https://img.shields.io/badge/Principal%20Dashboard-darkred?style=flat)     | Principal Dashboard         | [📹 clip-11(principal).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-11(principal).mp4>)                         |
+| 12  | ![Parents](https://img.shields.io/badge/Parent%20Portal-darkgreen?style=flat)           | Parent Portal               | [📹 clip-12(parents).mp4](<https://github.com/Aswin0526/EduTrack/blob/main/Appweb/clip-12(parents).mp4>)                             |
 
 All video clips are stored in the `/Appweb` directory. Click on any video link above to download and view the demonstration.
 
@@ -46,19 +46,24 @@ All video clips are stored in the `/Appweb` directory. Click on any video link a
 </div>
 
 ### Frontend
+
 - **React.js** - UI framework
 
 ### Backend
+
 - **Node.js with Express** - REST API Server
 - **Flask** - Additional backend services
 
 ### Database
+
 - **MySQL** - Relational database
 
 ### Deployment
+
 - **Vercel** - Frontend hosting and deployment
 - **Render** - Backend services hosting
-- 
+-
+
 ## File structure
 
 ```
@@ -156,6 +161,10 @@ EduTrack/
 └─ README.md
 ```
 
+## Database schema
+
+![Database Schema](./DB.jpg)
+
 ## Installation
 
 ### Prerequisites
@@ -202,24 +211,27 @@ pip install -r requirements.txt
 You will need to open three separate terminals to run all components simultaneously:
 
 **Terminal 1 - Frontend (React):**
+
 ```bash
 cd frontend
 npm start
 ```
 
 **Terminal 2 - Backend1 (Node.js + Express):**
+
 ```bash
 cd backend1
 node server.js
 ```
 
 **Terminal 3 - Backend2 (Python + Flask):**
+
 ```bash
 cd backend2
 python app.py
 ```
 
-For database - 
+For database -
 
 Use the backup.sql
 
