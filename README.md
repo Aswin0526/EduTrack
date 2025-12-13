@@ -165,6 +165,10 @@ EduTrack/
 
 ![Database Schema](./DB.jpg)
 
+## API flow
+
+![API FLOW](./apiflow.jpg)
+
 ## Installation
 
 ### Prerequisites
