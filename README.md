@@ -165,9 +165,146 @@ EduTrack/
 
 ![Database Schema](./DB.jpg)
 
-## API flow
+## Data Export Flow Diagram
 
-![API FLOW](./apiflow.jpg)
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   Teacher   │    │ Frontend    │    │ Backend1    │    │ MySQL       │
+│   Portal    │    │ Component   │    │ API         │    │ Database    │
+└──────┬──────┘    └──────┬──────┘    └──────┬──────┘    └──────┬──────┘
+       │                  │                  │                  │
+       │  1. Request Export│                  │                  │
+       │◄─────────────────│                  │                  │
+       │                  │                  │                  │
+       │  2. GET /export?Class=X&Section=Y&test=Z              │
+       │─────────────────►│                  │                  │
+       │                  │                  │                  │
+       │                  │ 3. SELECT * FROM exam_{test}_{class} │
+       │                  │─────────────────────────────────────►│
+       │                  │                  │                  │
+       │                  │ 4. Create ExcelJS Workbook          │
+       │                  │◄────────────────────────────────────│
+       │                  │                  │                  │
+       │                  │ 5. Add Headers & Data               │
+       │                  │◄────────────────────────────────────│
+       │                  │                  │                  │
+       │                  │ 6. Set Response Headers             │
+       │                  │◄────────────────────────────────────│
+       │                  │                  │                  │
+       │  7. Download Excel File             │                  │
+       │◄─────────────────│                  │                  │
+       │                  │                  │                  │
+       └──────────────────┴──────────────────┴──────────────────┘
+
+                        ┌─────────────┐
+                        │ Excel File  │
+                        │             │
+                        │ - Student   │
+                        │   Data      │
+                        │ - Marks     │
+                        │ - Analysis  │
+                        └─────────────┘
+```
+
+## System Integration Overview
+
+```
+┌─────────────────────────────────────────────────────────────────────── ┐
+│                    COMPLETE SYSTEM INTEGRATION                         │
+│                                                                        │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐                 │
+│  │   Users     │    │ Frontend    │    │  Backend1   │                 │
+│  │             │    │  React.js   │    │  Node.js    │                 │
+│  │ - Teachers  │◄──►│             │◄──►│             │                 │
+│  │ - Parents   │    │ - Components│    │ - Express   │                 │
+│  │ - Students  │    │ - Pages     │    │ - MySQL     │                 │
+│  │ - Admin     │    │ - Routing   │    │ - JWT Auth  │                 │
+│  └─────────────┘    └──────┬──────┘    └──────┬──────┘                 │
+│                            │                  │                        │
+│                            ▼                  ▼                        │
+│                    ┌─────────────────────────────────────┐             │
+│                    │         Authentication              │             │
+│                    │         & Authorization             │             │
+│                    └─────────────────────────────────────┘             │
+│                            │                  │                        │
+│                            ▼                  ▼                        │
+│                    ┌─────────────────────────────────────┐             │
+│                    │         Data Management             │             │
+│                    │         - Student Records           │             │
+│                    │         - Teacher Profiles          │             │
+│                    │         - Exam Results              │             │
+│                    └─────────────────────────────────────┘             │
+│                            │                  │                        │
+│                            ▼                  ▼                        │
+│                    ┌─────────────────────────────────────┐             │
+│                    │       Backend2 (Analytics)          │             │
+│                    │       - Flask/Python                │             │
+│                    │       - Visualization               │             │
+│                    │       - Statistical Analysis        │             │
+│                    └─────────────────────────────────────┘             │
+│                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │                        MySQL Database                           │   │
+│  │  - teachers table           - Dynamic student tables            │   │
+│  │  - Authentication           - Dynamic exam tables               │   │
+│  │  - Authorization            - Generated files storage           │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+## Authentication Flow Diagram
+
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   Teacher   │    │   Parent    │    │ ClassTeacher│    │  Principal  │
+│             │    │             │    │             │    │             │
+└──────┬──────┘    └──────┬──────┘    └──────┬──────┘    └──────┬──────┘
+       │                  │                  │                  │
+       │                  │                  │                  │
+       ▼                  ▼                  ▼                  ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│                        LOGIN ENDPOINTS                                │
+│                                                                       │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │
+│  │ /Tlogin     │  │ /Plogin     │  │ /CTlogin    │  │ /Tlogin     │   │
+│  │             │  │             │  │             │  │             │   │
+│  │ - username  │  │ - username  │  │ - username  │  │ - username  │   │
+│  │ - password  │  │ - password  │  │ - password  │  │ - password  │   │
+│  │ - JWT Token │  │ - JWT Token │  │ - JWT Token │  │ - JWT Token │   │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘   │
+└─────────┼────────────────┼────────────────┼────────────────┼───────── ┘
+          │                │                │                │
+          ▼                ▼                ▼                ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                     JWT TOKEN VALIDATION                               │
+│                                                                        │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ Middleware: authenticateToken                                   │   │
+│  │                                                                 │   │
+│  │ 1. Extract token from Authorization header                      │   │
+│  │ 2. Verify token signature using SECRET_KEY                      │   │
+│  │ 3. Check token expiration (1 hour)                              │   │
+│  │ 4. Attach user data to request object                           │   │
+│  │ 5. Proceed to protected route OR return 403                     │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└────────────────────────────────────────────────────────────────────────┘
+          │
+          ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│                      PROTECTED ROUTES                                 │
+│                                                                       │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │
+│  │ /tdata      │  │ /teacher_cls│  │ /tablesName │  │ /Alltables  │   │
+│  │ (GET)       │  │ (POST)      │  │ (POST)      │  │ (POST)      │   │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘   │
+│         │                │                │                │          │
+│         ▼                ▼                ▼                ▼          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │
+│  │ Teacher     │  │ Classes     │  │ Exam Tables │  │ All Tables  │   │
+│  │ Profile     │  │ Handled     │  │ by Class    │  │ for School  │   │
+│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘   │
+└───────────────────────────────────────────────────────────────────────┘
+```
 
 ## Installation
 

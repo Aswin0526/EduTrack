@@ -69,9 +69,9 @@
        │                  │                  │                  │
        │                  │                  │                  │
        ▼                  ▼                  ▼                  ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        LOGIN ENDPOINTS                                   │
-│                                                                         │
+┌───────────────────────────────────────────────────────────────────────┐
+│                        LOGIN ENDPOINTS                                │
+│                                                                       │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │
 │  │ /Tlogin     │  │ /Plogin     │  │ /CTlogin    │  │ /Tlogin     │   │
 │  │             │  │             │  │             │  │             │   │
@@ -79,14 +79,14 @@
 │  │ - password  │  │ - password  │  │ - password  │  │ - password  │   │
 │  │ - JWT Token │  │ - JWT Token │  │ - JWT Token │  │ - JWT Token │   │
 │  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘   │
-└─────────┼────────────────┼────────────────┼────────────────┼─────────┘
+└─────────┼────────────────┼────────────────┼────────────────┼───────── ┘
           │                │                │                │
           ▼                ▼                ▼                ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     JWT TOKEN VALIDATION                                 │
-│                                                                         │
+┌────────────────────────────────────────────────────────────────────────┐
+│                     JWT TOKEN VALIDATION                               │
+│                                                                        │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │ Middleware: authenticateToken                                    │   │
+│  │ Middleware: authenticateToken                                   │   │
 │  │                                                                 │   │
 │  │ 1. Extract token from Authorization header                      │   │
 │  │ 2. Verify token signature using SECRET_KEY                      │   │
@@ -94,12 +94,12 @@
 │  │ 4. Attach user data to request object                           │   │
 │  │ 5. Proceed to protected route OR return 403                     │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────┘
+└────────────────────────────────────────────────────────────────────────┘
           │
           ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                      PROTECTED ROUTES                                    │
-│                                                                         │
+┌───────────────────────────────────────────────────────────────────────┐
+│                      PROTECTED ROUTES                                 │
+│                                                                       │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │
 │  │ /tdata      │  │ /teacher_cls│  │ /tablesName │  │ /Alltables  │   │
 │  │ (GET)       │  │ (POST)      │  │ (POST)      │  │ (POST)      │   │
@@ -110,7 +110,7 @@
 │  │ Teacher     │  │ Classes     │  │ Exam Tables │  │ All Tables  │   │
 │  │ Profile     │  │ Handled     │  │ by Class    │  │ for School  │   │
 │  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘   │
-└─────────────────────────────────────────────────────────────────────────┘
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Student Management Flow Diagram
@@ -314,17 +314,17 @@
 ## System Integration Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                    COMPLETE SYSTEM INTEGRATION                           │
-│                                                                         │
-│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐                │
-│  │   Users     │    │ Frontend    │    │  Backend1   │                │
-│  │             │    │  React.js   │    │  Node.js    │                │
-│  │ - Teachers  │◄──►│             │◄──►│             │                │
-│  │ - Parents   │    │ - Components│    │ - Express   │                │
-│  │ - Students  │    │ - Pages     │    │ - MySQL     │                │
-│  │ - Admin     │    │ - Routing   │    │ - JWT Auth  │                │
-│  └─────────────┘    └──────┬──────┘    └──────┬──────┘                │
+┌─────────────────────────────────────────────────────────────────────── ┐
+│                    COMPLETE SYSTEM INTEGRATION                         │
+│                                                                        │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐                 │
+│  │   Users     │    │ Frontend    │    │  Backend1   │                 │
+│  │             │    │  React.js   │    │  Node.js    │                 │
+│  │ - Teachers  │◄──►│             │◄──►│             │                 │
+│  │ - Parents   │    │ - Components│    │ - Express   │                 │
+│  │ - Students  │    │ - Pages     │    │ - MySQL     │                 │
+│  │ - Admin     │    │ - Routing   │    │ - JWT Auth  │                 │
+│  └─────────────┘    └──────┬──────┘    └──────┬──────┘                 │
 │                            │                  │                        │
 │                            ▼                  ▼                        │
 │                    ┌─────────────────────────────────────┐             │
@@ -334,7 +334,7 @@
 │                            │                  │                        │
 │                            ▼                  ▼                        │
 │                    ┌─────────────────────────────────────┐             │
-│                    │         Data Management              │             │
+│                    │         Data Management             │             │
 │                    │         - Student Records           │             │
 │                    │         - Teacher Profiles          │             │
 │                    │         - Exam Results              │             │
@@ -342,19 +342,19 @@
 │                            │                  │                        │
 │                            ▼                  ▼                        │
 │                    ┌─────────────────────────────────────┐             │
-│                    │       Backend2 (Analytics)           │             │
+│                    │       Backend2 (Analytics)          │             │
 │                    │       - Flask/Python                │             │
 │                    │       - Visualization               │             │
 │                    │       - Statistical Analysis        │             │
 │                    └─────────────────────────────────────┘             │
-│                                                                         │
+│                                                                        │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                        MySQL Database                             │   │
-│  │  - teachers table           - Dynamic student tables              │   │
-│  │  - Authentication           - Dynamic exam tables                 │   │
-│  │  - Authorization            - Generated files storage             │   │
+│  │                        MySQL Database                           │   │
+│  │  - teachers table           - Dynamic student tables            │   │
+│  │  - Authentication           - Dynamic exam tables               │   │
+│  │  - Authorization            - Generated files storage           │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────┘
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Security Architecture
