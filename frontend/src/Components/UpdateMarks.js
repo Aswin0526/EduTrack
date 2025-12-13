@@ -5,8 +5,6 @@ import { ImSpinner8 } from "react-icons/im";
 import axios from "axios";
 
 function UpdateMarks() {
-  // ... (keep all the state variables and logic the same as in your second code version)
-
   const [data, setData] = useState(null);
   const [Class, setClass] = useState(null);
   const [Section, setSection] = useState(null);

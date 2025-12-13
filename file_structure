@@ -1,0 +1,92 @@
+EduTrack/
+├─ Appweb/
+│  ├─ clip-10(tportal).mp4
+│  ├─ clip-11(principal).mp4
+│  ├─ clip-12(parents).mp4
+│  ├─ clip-2(managestudents).mp4
+│  ├─ clip-3(completemanagestudents).mp4
+│  ├─ clip-4(completestudentupdate).mp4
+│  ├─ clip-5(uploadmarks).mp4
+│  ├─ clip-6(uploadmarkscomplete).mp4
+│  ├─ clip-7(marksview).mp4
+│  ├─ clip-8(updatemarks).mp4
+│  ├─ clip-9(signout).mp4
+│  └─ clip1(login-ct).mp4
+├─ backend1/
+│  ├─ files/
+│  │  ├─ exports/
+│  │  │  └─ exam_midterm1_12A_1736958057833.xlsx
+│  │  └─ Exam_midterm1_12_A_Data.xlsx
+│  ├─ .env
+│  ├─ Dockerfile
+│  ├─ hashedscript.js
+│  ├─ package-lock.json
+│  ├─ package.json
+│  ├─ server.js
+│  └─ updatePass.js
+├─ backend2/
+│  ├─ .env
+│  ├─ app.py
+│  ├─ Dockerfile
+│  └─ requirement.txt
+├─ frontend/
+│  ├─ public/
+│  │  └─ index.html
+│  ├─ src/
+│  │  ├─ assets/
+│  │  │  ├─ b9.jpg
+│  │  │  ├─ bg1.jpg
+│  │  │  ├─ bg2.jpg
+│  │  │  ├─ bg3.jpg
+│  │  │  ├─ bg4.jpg
+│  │  │  ├─ bg5.jpg
+│  │  │  ├─ bg6.jpg
+│  │  │  ├─ bg7.jpg
+│  │  │  ├─ bg8.jpg
+│  │  │  ├─ cat_not_allowed.png
+│  │  │  ├─ ERROR_404.png
+│  │  │  ├─ logo.png
+│  │  │  └─ wee2xl.xlsx
+│  │  ├─ Components/
+│  │  │  ├─ ColorToggleButton.js
+│  │  │  ├─ DropdownComp.js
+│  │  │  ├─ JwtProtectedRoute.js
+│  │  │  ├─ Layout.js
+│  │  │  ├─ Main.css
+│  │  │  ├─ Main.js
+│  │  │  ├─ Nav.css
+│  │  │  ├─ Nav.js
+│  │  │  ├─ Popup.js
+│  │  │  ├─ ProtectedRoute.js
+│  │  │  ├─ Ufooter.js
+│  │  │  ├─ Uheader.css
+│  │  │  ├─ Uheader.js
+│  │  │  ├─ UpdateMarks.js
+│  │  │  └─ UploadMarks.js
+│  │  ├─ Pages/
+│  │  │  ├─ Cportal.js
+│  │  │  ├─ Error404.js
+│  │  │  ├─ Login.css
+│  │  │  ├─ Login.js
+│  │  │  ├─ PassChange.js
+│  │  │  ├─ Pportal.js
+│  │  │  ├─ StudentManage.css
+│  │  │  ├─ StudentManage.js
+│  │  │  ├─ TeacherManage.js
+│  │  │  └─ Tportal.js
+│  │  ├─ utils/
+│  │  │  └─ isJWTokenValid.js
+│  │  ├─ App.css
+│  │  ├─ App.js
+│  │  ├─ index.css
+│  │  └─ index.js
+│  ├─ .env
+│  ├─ .gitignore
+│  ├─ Dockerfile
+│  ├─ package-lock.json
+│  ├─ package.json
+│  ├─ README.md
+│  └─ tailwind.config.js
+├─ .gitignore
+├─ backup.sql
+└─ README.md
