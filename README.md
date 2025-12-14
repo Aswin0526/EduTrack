@@ -242,10 +242,6 @@ flowchart TD
     class TLOGOUT,PLOGOUT,START endpoint
 ```
 
-## Database schema
-
-![Database Schema](./DB.jpg)
-
 ## System Integration Overview
 
 ```
