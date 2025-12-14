@@ -245,47 +245,6 @@ EduTrack/
 
 ![Database Schema](./DB.jpg)
 
-## Data Export Flow Diagram
-
-```
-┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│   Teacher   │    │ Frontend    │    │ Backend1    │    │ MySQL       │
-│   Portal    │    │ Component   │    │ API         │    │ Database    │
-└──────┬──────┘    └──────┬──────┘    └──────┬──────┘    └──────┬──────┘
-       │                  │                  │                  │
-       │  1. Request Export│                  │                  │
-       │◄─────────────────│                  │                  │
-       │                  │                  │                  │
-       │  2. GET /export?Class=X&Section=Y&test=Z              │
-       │─────────────────►│                  │                  │
-       │                  │                  │                  │
-       │                  │ 3. SELECT * FROM exam_{test}_{class} │
-       │                  │─────────────────────────────────────►│
-       │                  │                  │                  │
-       │                  │ 4. Create ExcelJS Workbook          │
-       │                  │◄────────────────────────────────────│
-       │                  │                  │                  │
-       │                  │ 5. Add Headers & Data               │
-       │                  │◄────────────────────────────────────│
-       │                  │                  │                  │
-       │                  │ 6. Set Response Headers             │
-       │                  │◄────────────────────────────────────│
-       │                  │                  │                  │
-       │  7. Download Excel File             │                  │
-       │◄─────────────────│                  │                  │
-       │                  │                  │                  │
-       └──────────────────┴──────────────────┴──────────────────┘
-
-                        ┌─────────────┐
-                        │ Excel File  │
-                        │             │
-                        │ - Student   │
-                        │   Data      │
-                        │ - Marks     │
-                        │ - Analysis  │
-                        └─────────────┘
-```
-
 ## System Integration Overview
 
 ```
